@@ -23,6 +23,10 @@ import {
   Leaf,
 } from "lucide-react";
 import { useUI } from "@/lib/ui";
+import { LocaleProvider } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { LocalizedSite } from "@/components/localized-site";
+import "@/components/language-switcher.css";
 import { call, ApiError, useData, type User } from "@/lib/api";
 import { Auth, isAuth } from "./auth";
 import { Market, Details, Basket } from "./market";
@@ -153,6 +157,7 @@ function Shell() {
               <ShoppingBasket />
               {basket.length > 0 && <sup>{basket.length}</sup>}
             </button>
+            <LanguageSwitcher />
             <i />
             {user ? (
               <button className="account" onClick={() => open("My account")}>
@@ -341,8 +346,12 @@ export default function Store() {
       }),
   );
   return (
-    <QueryClientProvider client={client}>
-      <Shell />
-    </QueryClientProvider>
+    <LocaleProvider>
+      <QueryClientProvider client={client}>
+        <LocalizedSite>
+          <Shell />
+        </LocalizedSite>
+      </QueryClientProvider>
+    </LocaleProvider>
   );
 }

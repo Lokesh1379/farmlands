@@ -1,0 +1,14 @@
+/* Scoped to the language control; works on desktop and mobile. */
+.farmLanguage { position: relative; flex-shrink: 0; z-index: 45; }
+.farmLanguageButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid #d7e3d5; border-radius: 999px; background: #fff; color: #17432a; cursor: pointer; font: inherit; font-weight: 650; }
+.farmLanguageButton:hover, .farmLanguageButton:focus-visible { border-color: #3c784e; background: #f5faed; outline-offset: 2px; }
+.farmLanguageName { display: inline-block; min-width: 65px; text-align: center; white-space: nowrap; animation: farmLanguageFade .22s ease-out; }
+@keyframes farmLanguageFade { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+.farmLanguageMenu { position: absolute; top: calc(100% + 8px); right: 0; width: 240px; max-width: calc(100vw - 24px); padding: 8px; background: #fff; color: #193927; border: 1px solid #d7e3d5; border-radius: 15px; box-shadow: 0 14px 35px rgba(16, 51, 30, .16); z-index: 100; }
+.farmLanguageHeading { padding: 8px 10px; font-size: 12px; font-weight: 650; opacity: .7; }
+.farmLanguageOption { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; padding: 10px 12px; text-align: left; border-radius: 8px; cursor: pointer; color: inherit; font: inherit; }
+.farmLanguageOption:hover, .farmLanguageOption[aria-selected="true"] { background: #f0f7e7; }
+.farmLanguageNative { font-weight: 650; }
+.farmLanguageEnglish { margin-left: auto; color: #67796d; font-size: 11px; }
+.farmLanguageOption svg { color: #237545; }
+@media (max-width: 700px) { .farmLanguageButton { padding: 7px 9px; min-height: 36px; gap: 5px; } .farmLanguageName { min-width: 48px; font-size: 12px; } .farmLanguageMenu { right: -35px; } }
