@@ -1,0 +1,23 @@
+name: FarmLand local integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  platform:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run setup
+      - run: npm run build
+      - run: npm run checks
+      - run: npm --prefix farmlands-web exec -- playwright install --with-deps chromium --only-shell
+      - run: npm test
+      - run: npm --prefix farmlands-api audit --audit-level=high
+      - run: npm --prefix farmlands-web audit --audit-level=high

@@ -1,0 +1,15 @@
+{
+  "name": "farmland-local",
+  "private": true,
+  "scripts": {
+    "setup": "node configure.mjs && npm --prefix farmlands-api ci && npm --prefix farmlands-web ci",
+    "build": "npm --prefix farmlands-api run build && npm --prefix farmlands-web run build",
+    "test": "npm --prefix farmlands-api test && npm --prefix farmlands-web test",
+    "checks": "npm --prefix farmlands-api run typecheck && npm --prefix farmlands-web run typecheck",
+    "browser": "npm --prefix farmlands-web exec -- playwright install chromium --only-shell",
+    "configure": "node configure.mjs",
+    "dev": "node live.mjs",
+    "doctor": "node live.mjs --check",
+    "start": "node live.mjs"
+  }
+}
