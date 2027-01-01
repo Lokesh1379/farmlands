@@ -419,5 +419,10 @@
   "An account with this phone number already exists": "இந்த தொலைபேசி எண்ணில் ஏற்கெனவே கணக்கு உள்ளது",
   "Invalid or expired session": "அமர்வு தவறானது அல்லது காலாவதியானது",
   "Verification link is invalid, expired, or already used": "சரிபார்ப்பு இணைப்பு தவறானது, காலாவதியானது அல்லது ஏற்கெனவே பயன்படுத்தப்பட்டது",
-  "Invalid or expired password reset link": "கடவுச்சொல் மீட்டமைப்பு இணைப்பு தவறானது அல்லது காலாவதியானது"
+  "Invalid or expired password reset link": "கடவுச்சொல் மீட்டமைப்பு இணைப்பு தவறானது அல்லது காலாவதியானது",
+  "Fiber crops": "நார்ப் பயிர்கள்",
+  "Plantation crops": "தோட்டப் பயிர்கள்",
+  "Medicinal plants": "மருத்துவத் தாவரங்கள்",
+  "Year round": "ஆண்டு முழுவதும்",
+  "Crop protection": "பயிர் பாதுகாப்பு"
 }

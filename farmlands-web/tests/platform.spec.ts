@@ -41,6 +41,14 @@ test("marketplace, search, save, mobile layout and basket", async ({
 }) => {
   await p.goto("/");
   await expect(p.locator(".product")).toHaveCount(8);
+  const more = p.getByLabel("More categories");
+  for (const category of [
+    "FIBER_CROPS",
+    "PLANTATION_CROPS",
+    "MEDICINAL_PLANTS",
+  ]) {
+    await expect(more.locator(`option[value="${category}"]`)).toHaveCount(1);
+  }
   await p.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map((i) => i.decode()));
@@ -237,15 +245,20 @@ test("new crop through harvest, inventory movement and published listing", async
   await expect(p.getByText("Fresh sweet corn")).toBeVisible();
 });
 
-test("regional language selector fits small and tablet headers", async ({ page: p }) => {
+test("regional language selector fits small and tablet headers", async ({
+  page: p,
+}) => {
   await p.setViewportSize({ width: 320, height: 844 });
   await p.goto("/");
   await expect(p.locator(".product")).not.toHaveCount(0);
   const trigger = p.locator(".farmLanguageButton");
   const dropdown = p.locator(".farmLanguageMenu");
   const languages = [
-    ["English", "en"], ["తెలుగు", "te"], ["हिन्दी", "hi"],
-    ["தமிழ்", "ta"], ["മലയാളം", "ml"],
+    ["English", "en"],
+    ["తెలుగు", "te"],
+    ["हिन्दी", "hi"],
+    ["தமிழ்", "ta"],
+    ["മലയാളം", "ml"],
   ];
   for (const width of [320, 390, 768, 1024]) {
     await p.setViewportSize({ width, height: 844 });
@@ -261,7 +274,8 @@ test("regional language selector fits small and tablet headers", async ({ page: 
       await expect(p.locator("html")).toHaveAttribute("lang", code);
       await expect(p.locator("header .icons .mobile")).toBeVisible();
       const header = await p.locator(".head").evaluate((el) => ({
-        scroll: el.scrollWidth, width: el.clientWidth,
+        scroll: el.scrollWidth,
+        width: el.clientWidth,
       }));
       expect(header.scroll).toBeLessThanOrEqual(header.width);
     }
@@ -270,7 +284,9 @@ test("regional language selector fits small and tablet headers", async ({ page: 
   await expect(trigger.locator(".farmLanguageName")).toHaveText("മലയാളം");
 });
 
-test("language changes translate React dialogs and preserve produce names", async ({ page: p }) => {
+test("language changes translate React dialogs and preserve produce names", async ({
+  page: p,
+}) => {
   await p.goto("/");
   const names = [
     ["తెలుగు", "te", "లాగిన్ అవ్వండి"],
@@ -282,25 +298,42 @@ test("language changes translate React dialogs and preserve produce names", asyn
   const catalogs = Object.fromEntries(
     names.map(([, code]) => [
       code,
-      JSON.parse(readFileSync(resolve("lib/locales", code + ".json"), "utf8")) as Record<string, string>,
+      JSON.parse(
+        readFileSync(resolve("lib/locales", code + ".json"), "utf8"),
+      ) as Record<string, string>,
     ]),
   );
   for (const [native, code, signin] of names) {
     const catalog = catalogs[code];
-    expect(Object.keys(catalog).sort()).toEqual(Object.keys(catalogs.en).sort());
+    expect(Object.keys(catalog).sort()).toEqual(
+      Object.keys(catalogs.en).sort(),
+    );
     await p.locator(".farmLanguageButton").click();
     await p.getByRole("option").filter({ hasText: native }).click();
-    await expect(p.getByRole("heading", { name: catalog["Fresh picks"], exact: true })).toBeVisible();
+    await expect(
+      p.getByRole("heading", { name: catalog["Fresh picks"], exact: true }),
+    ).toBeVisible();
     await expect(p.getByText("Vine Tomatoes", { exact: true })).toBeVisible();
     await p.getByRole("button", { name: signin, exact: true }).click();
-    await expect(dialog(p).getByRole("heading", { name: signin })).toBeVisible();
-    await expect(dialog(p).getByLabel(catalog.Email, { exact: true })).toBeVisible();
-    await expect(dialog(p).getByLabel(catalog.Password, { exact: true })).toBeVisible();
-    await dialog(p).getByRole("button", { name: catalog.Close, exact: true }).click();
+    await expect(
+      dialog(p).getByRole("heading", { name: signin }),
+    ).toBeVisible();
+    await expect(
+      dialog(p).getByLabel(catalog.Email, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      dialog(p).getByLabel(catalog.Password, { exact: true }),
+    ).toBeVisible();
+    await dialog(p)
+      .getByRole("button", { name: catalog.Close, exact: true })
+      .click();
   }
 });
 
-test("account language follows a user across browser contexts and login errors are translated", async ({ page: p, browser }) => {
+test("account language follows a user across browser contexts and login errors are translated", async ({
+  page: p,
+  browser,
+}) => {
   await login(p, "customer");
   const choose = async (page: Page, name: string) => {
     await page.locator(".farmLanguageButton").click();
@@ -310,7 +343,9 @@ test("account language follows a user across browser contexts and login errors a
   await choose(p, "తెలుగు");
   const profile = await p.request.get("/api/v1/users/me/profile");
   expect((await profile.json()).data.profile.preferredLanguage).toBe("te");
-  const independent = await browser.newContext({baseURL: "http://127.0.0.1:3000"});
+  const independent = await browser.newContext({
+    baseURL: "http://127.0.0.1:3000",
+  });
   try {
     const second = await independent.newPage();
     await login(second, "customer");
@@ -324,12 +359,18 @@ test("account language follows a user across browser contexts and login errors a
     await independent.close();
   }
   await p.locator("button.account").click();
-  await dialog(p).getByRole("button", {name: "Sign out", exact: true}).click();
-  await expect(p.getByRole("button", {name: "Sign in", exact: true})).toBeVisible();
+  await dialog(p)
+    .getByRole("button", { name: "Sign out", exact: true })
+    .click();
+  await expect(
+    p.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
   await choose(p, "తెలుగు");
-  await p.getByRole("button", {name: "లాగిన్ అవ్వండి", exact: true}).click();
+  await p.getByRole("button", { name: "లాగిన్ అవ్వండి", exact: true }).click();
   await dialog(p).locator('[name="email"]').fill("customer@example.test");
   await dialog(p).locator('[name="password"]').fill("wrong-password");
-  await dialog(p).getByRole("button", {name: "లాగిన్ అవ్వండి", exact: true}).click();
+  await dialog(p)
+    .getByRole("button", { name: "లాగిన్ అవ్వండి", exact: true })
+    .click();
   await expect(dialog(p).getByRole("alert")).toContainText("పాస్‌వర్డ్ తప్పు");
 });

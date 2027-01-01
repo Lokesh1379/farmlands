@@ -38,6 +38,15 @@ import {
 import { useUI } from "@/lib/ui";
 import { Form, f, num, choice, State } from "@/components/forms";
 import Link from "next/link";
+const moreCategories = [
+  "PULSES",
+  "OILSEEDS",
+  "FLOWERS",
+  "FIBER_CROPS",
+  "PLANTATION_CROPS",
+  "MEDICINAL_PLANTS",
+  "OTHER",
+];
 const categories = [
   ["", "All produce", LayoutGrid],
   ["VEGETABLES", "Vegetables", Carrot],
@@ -288,18 +297,14 @@ export function Market({ saved = false }: { saved?: boolean }) {
             ))}
             <select
               aria-label={tr("More categories")}
-              value={
-                ["PULSES", "OILSEEDS", "FLOWERS", "OTHER"].includes(category)
-                  ? category
-                  : ""
-              }
+              value={moreCategories.includes(category) ? category : ""}
               onChange={(e) => {
                 cat(e.target.value);
                 setPage(1);
               }}
             >
               <option value="">{tr("More")}</option>
-              {["PULSES", "OILSEEDS", "FLOWERS", "OTHER"].map((c) => (
+              {moreCategories.map((c) => (
                 <option key={c} value={c}>
                   {tr(label(c))}
                 </option>

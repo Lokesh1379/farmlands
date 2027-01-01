@@ -419,5 +419,10 @@
   "An account with this phone number already exists": "इस फ़ोन नंबर से खाता पहले से मौजूद है",
   "Invalid or expired session": "सत्र अमान्य है या समाप्त हो गया है",
   "Verification link is invalid, expired, or already used": "सत्यापन लिंक अमान्य, समाप्त या पहले इस्तेमाल किया गया है",
-  "Invalid or expired password reset link": "पासवर्ड रीसेट लिंक अमान्य है या समाप्त हो गया है"
+  "Invalid or expired password reset link": "पासवर्ड रीसेट लिंक अमान्य है या समाप्त हो गया है",
+  "Fiber crops": "रेशेदार फसलें",
+  "Plantation crops": "बागान फसलें",
+  "Medicinal plants": "औषधीय पौधे",
+  "Year round": "साल भर",
+  "Crop protection": "फसल संरक्षण"
 }

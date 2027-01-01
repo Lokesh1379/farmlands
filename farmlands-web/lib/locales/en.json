@@ -419,5 +419,10 @@
   "An account with this phone number already exists": "An account with this phone number already exists",
   "Invalid or expired session": "Invalid or expired session",
   "Verification link is invalid, expired, or already used": "Verification link is invalid, expired, or already used",
-  "Invalid or expired password reset link": "Invalid or expired password reset link"
+  "Invalid or expired password reset link": "Invalid or expired password reset link",
+  "Fiber crops": "Fiber crops",
+  "Plantation crops": "Plantation crops",
+  "Medicinal plants": "Medicinal plants",
+  "Year round": "Year round",
+  "Crop protection": "Crop protection"
 }

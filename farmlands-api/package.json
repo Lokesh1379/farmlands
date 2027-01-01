@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run build && npm test",
-    "db:indexes": "node dist/scripts/create-indexes.js"
+    "db:indexes": "node dist/scripts/create-indexes.js",
+    "seed:test": "tsx scripts/seed-test-data.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
