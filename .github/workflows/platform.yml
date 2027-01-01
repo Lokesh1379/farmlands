@@ -22,7 +22,8 @@ jobs:
           key: mongodb-test-7.0.24-${{ runner.os }}-${{ runner.arch }}
       - name: Prepare MongoDB once before parallel tests
         working-directory: farmlands-api
-        run: node --input-type=module -e 'import { MongoBinary } from "mongodb-memory-server"; await MongoBinary.getPath({ version: "7.0.24" });'
+        run: >-
+          node --input-type=module -e 'import { MongoBinary } from "mongodb-memory-server"; await MongoBinary.getPath({ version: "7.0.24" });'
       - run: npm run build
       - run: npm run checks
       - run: npm --prefix farmlands-web exec -- playwright install --with-deps chromium --only-shell
