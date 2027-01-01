@@ -290,7 +290,7 @@ test("language changes translate React dialogs and preserve produce names", asyn
     expect(Object.keys(catalog).sort()).toEqual(Object.keys(catalogs.en).sort());
     await p.locator(".farmLanguageButton").click();
     await p.getByRole("option").filter({ hasText: native }).click();
-    await expect(p.getByRole("heading", { name: catalog["Fresh picks"] })).toBeVisible();
+    await expect(p.getByRole("heading", { name: catalog["Fresh picks"], exact: true })).toBeVisible();
     await expect(p.getByText("Vine Tomatoes", { exact: true })).toBeVisible();
     await p.getByRole("button", { name: signin, exact: true }).click();
     await expect(dialog(p).getByRole("heading", { name: signin })).toBeVisible();
