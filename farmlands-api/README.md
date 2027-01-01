@@ -27,3 +27,28 @@ The check runs TypeScript, builds the server and runs Vitest. The tests provisio
 Verify real Google sign-in, SMTP verification and password resets, SMS, browser cookies, admin workflows and backups in staging. Run load tests against realistic data before choosing process counts or rate limits. The frontend is in the sibling farmlands-web directory. Hosting and deployment are separate.
 
 Role verification uses one record per user and role with APPROVED status, a nonfuture verifiedAt and no elapsed expiry. The Community verification tab supports review by super admins and gates expert publication. Evidence review remains an operational responsibility.
+
+## Persistent QA sample data
+
+Use a separate **development or staging database** with MongoDB Atlas or another replica set. Do not seed a live customer database. The script uses the API's existing local `.env` and never prints its connection string. Install dependencies first (`npm ci` in this directory), and run the index setup above for a new database.
+
+From the repository root:
+
+```sh
+npm --prefix farmlands-api run seed:test -- --dry-run
+npm --prefix farmlands-api run seed:test -- --apply --confirm-db farmland_dev
+```
+
+Replace `farmland_dev` with the exact non-production database name shown by the dry run. Enter a unique, test-only password (12–128 characters, uppercase/lowercase and a digit) at the masked prompt. For isolated CI only, the password can be supplied as `FARMLAND_SEED_PASSWORD`. Do not commit or share it. The script refuses `NODE_ENV=production`, requires explicit database confirmation, inserts all records in a transaction, and leaves existing records unchanged. Repeated runs do not reset or duplicate records. It records the inserted IDs in `farmland_qa_seed_runs` for controlled cleanup; no automatic deletion is provided.
+
+The sample includes 5 farmers, 5 factories, 5 organizations and 20 customers. Each farmer has one farm and five crop records. There are 55 marketplace lots (five per supported category, using grade/lot variants of two underlying crops per category), 95 inventory entries and initial movements, 10 sample orders, 15 community posts and requests. Optional `--with-experts` on **both commands before the first apply** adds five expert accounts, verification examples and three consultation posts/requests. All names, prices, addresses and orders are fictional; listings have no uploaded images. No real payments, shipments, messages or verification emails are initiated by the seed.
+
+| Role | Login email range |
+| --- | --- |
+| Farmer | qa.farmer01@farmland.example.test through qa.farmer05@farmland.example.test |
+| Factory | qa.factory01@farmland.example.test through qa.factory05@farmland.example.test |
+| Organization | qa.organization01@farmland.example.test through qa.organization05@farmland.example.test |
+| Customer | qa.customer01@farmland.example.test through qa.customer20@farmland.example.test |
+| Expert (optional) | qa.expert01@farmland.example.test through qa.expert05@farmland.example.test |
+
+All seeded accounts use the password chosen at the prompt. Use a staging SMS/email provider if exercising notification flows.

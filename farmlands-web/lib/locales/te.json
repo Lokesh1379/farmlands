@@ -419,5 +419,10 @@
   "An account with this phone number already exists": "ఈ ఫోన్ నంబర్‌తో ఖాతా ఇప్పటికే ఉంది",
   "Invalid or expired session": "సెషన్ చెల్లదు లేదా గడువు ముగిసింది",
   "Verification link is invalid, expired, or already used": "ధ్రువీకరణ లింక్ చెల్లదు, గడువు ముగిసింది లేదా ఇప్పటికే ఉపయోగించబడింది",
-  "Invalid or expired password reset link": "పాస్‌వర్డ్ రీసెట్ లింక్ చెల్లదు లేదా గడువు ముగిసింది"
+  "Invalid or expired password reset link": "పాస్‌వర్డ్ రీసెట్ లింక్ చెల్లదు లేదా గడువు ముగిసింది",
+  "Fiber crops": "నార పంటలు",
+  "Plantation crops": "తోట పంటలు",
+  "Medicinal plants": "ఔషధ మొక్కలు",
+  "Year round": "సంవత్సరం పొడవునా",
+  "Crop protection": "పంట రక్షణ"
 }

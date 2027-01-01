@@ -419,5 +419,10 @@
   "An account with this phone number already exists": "ഈ ഫോൺ നമ്പറിൽ അക്കൗണ്ട് ഇതിനകം ഉണ്ട്",
   "Invalid or expired session": "സെഷൻ അസാധുവാണ് അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു",
   "Verification link is invalid, expired, or already used": "സ്ഥിരീകരണ ലിങ്ക് അസാധുവാണ്, കാലഹരണപ്പെട്ടു അല്ലെങ്കിൽ ഇതിനകം ഉപയോഗിച്ചു",
-  "Invalid or expired password reset link": "പാസ്‌വേഡ് പുനഃസജ്ജമാക്കൽ ലിങ്ക് അസാധുവാണ് അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു"
+  "Invalid or expired password reset link": "പാസ്‌വേഡ് പുനഃസജ്ജമാക്കൽ ലിങ്ക് അസാധുവാണ് അല്ലെങ്കിൽ കാലഹരണപ്പെട്ടു",
+  "Fiber crops": "നാരുവിളകൾ",
+  "Plantation crops": "തോട്ടവിളകൾ",
+  "Medicinal plants": "ഔഷധ സസ്യങ്ങൾ",
+  "Year round": "വർഷം മുഴുവൻ",
+  "Crop protection": "വിള സംരക്ഷണം"
 }
