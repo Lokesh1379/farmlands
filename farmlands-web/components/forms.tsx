@@ -1,3 +1,4 @@
+import { useTranslate } from "@/lib/i18n";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState } from "react";
@@ -43,6 +44,7 @@ export function Form({
   save: (body: Row) => Promise<void>;
   initial?: Row;
 }) {
+  const tr = useTranslate();
   const {
     register,
     handleSubmit,
@@ -60,19 +62,24 @@ export function Form({
             const { key, type } = field;
             const s = type === "password" ? values[key] : values[key]?.trim();
             if (!s && field.optional) continue;
-            if (!s) throw Error((field.title || label(key)) + " is required");
+            if (!s)
+              throw Error(
+                tr("{field} is required", {
+                  field: tr(field.title || label(key)),
+                }),
+              );
             if (type === "email" && !z.email().safeParse(s).success)
-              throw Error("Check your email address");
+              throw Error(tr("Check your email address"));
             if (
               key === "confirmPassword" &&
               s !== (values.newPassword || values.password)
             )
-              throw Error("Passwords must match");
+              throw Error(tr("Passwords must match"));
             if (
               type === "number" &&
               !z.coerce.number().finite().safeParse(s).success
             )
-              throw Error("Enter a valid number");
+              throw Error(tr("Enter a valid number"));
             body[key] = type === "number" ? Number(s) : s;
           }
           await save(body);
@@ -89,16 +96,16 @@ export function Form({
         };
         return (
           <label key={x.key}>
-            {x.title || label(x.key)}
-            {x.optional && <small> (optional)</small>}
+            {tr(x.title || label(x.key))}
+            {x.optional && <small>{tr(" (optional)")}</small>}
             {x.options ? (
               <select {...props}>
-                <option value="">Choose…</option>
+                <option value="">{tr("Choose…")}</option>
                 {x.options.map((o) => {
                   const [v, n] = typeof o === "string" ? [o, label(o)] : o;
                   return (
                     <option key={v} value={v}>
-                      {n}
+                      {typeof o === "string" ? tr(n) : n}
                     </option>
                   );
                 })}
@@ -112,7 +119,7 @@ export function Form({
                 step={x.type === "number" ? "any" : undefined}
                 min={x.min}
                 max={x.max}
-                placeholder={x.placeholder}
+                placeholder={x.placeholder ? tr(x.placeholder) : undefined}
                 autoComplete={
                   x.type === "password"
                     ? x.key === "currentPassword"
@@ -127,7 +134,7 @@ export function Form({
       })}
       {error && <p role="alert">{error}</p>}
       <Button type="submit" className="primary" disabled={isSubmitting}>
-        {isSubmitting ? "Working…" : submit}
+        {isSubmitting ? tr("Working…") : tr(submit)}
       </Button>
     </form>
   );
@@ -137,14 +144,15 @@ export function State({
 }: {
   query: { isPending: boolean; error: Error | null; refetch: () => unknown };
 }) {
+  const tr = useTranslate();
   return query.error ? (
     <div className="empty" role="alert">
       {query.error.message}{" "}
-      <button onClick={() => query.refetch()}>Retry</button>
+      <button onClick={() => query.refetch()}>{tr("Retry")}</button>
     </div>
   ) : query.isPending ? (
     <div className="skeleton" role="status">
-      Loading…
+      {tr("Loading…")}
     </div>
   ) : null;
 }

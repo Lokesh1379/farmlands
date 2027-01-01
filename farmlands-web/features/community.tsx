@@ -1,3 +1,4 @@
+import { useTranslate, useLocale } from "@/lib/i18n";
 import { useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { choice, f, num, State, type Field } from "@/components/forms";
@@ -15,6 +16,8 @@ const names = [
 ];
 const units = ["kg", "kg", "visitors", "sessions"];
 export function Community({ user }: { user: User }) {
+  const tr = useTranslate();
+  const { locale } = useLocale();
   const [index, set] = useState(
     [4, 5].includes(Number(new URLSearchParams(location.search).get("tab")))
       ? Number(new URLSearchParams(location.search).get("tab"))
@@ -60,26 +63,26 @@ export function Community({ user }: { user: User }) {
           })
         }
       >
-        {title}
+        {tr(title)}
       </button>
     );
   }
   return (
     <section className="community">
       <div className="banner">
-        <div className="eyebrow">FarmLand network</div>
-        <h1>Community</h1>
-        <p>Connect with growers, buyers and agricultural experts.</p>
+        <div className="eyebrow">{tr("FarmLand network")}</div>
+        <h1>{tr("Community")}</h1>
+        <p>{tr("Connect with growers, buyers and agricultural experts.")}</p>
       </div>
       <div className="categories">
         {names.map((n, i) => (
           <button key={n} aria-pressed={i === index} onClick={() => set(i)}>
-            {n}
+            {tr(n)}
           </button>
         ))}
       </div>
       <div className="bar">
-        <h2>{names[index]}</h2>
+        <h2>{tr(names[index])}</h2>
         <div className="links">
           {owners[index] === user.role &&
             act(
@@ -100,13 +103,13 @@ export function Community({ user }: { user: User }) {
                 : "",
             )}
           {index === 5 && user.role !== "ADMIN" && act("Request review", mode)}
-          <button onClick={() => q.refetch()}>Refresh</button>
+          <button onClick={() => q.refetch()}>{tr("Refresh")}</button>
         </div>
       </div>
       <State query={q} />
       {q.data && !list.length && (
         <div className="empty">
-          {
+          {tr(
             [
               "No open bulk demands",
               "No available donations",
@@ -114,8 +117,8 @@ export function Community({ user }: { user: User }) {
               "No open consultations",
               "No requests yet",
               "No verification requests",
-            ][index]
-          }
+            ][index],
+          )}
         </div>
       )}
       {list.map((r) => {
@@ -124,20 +127,23 @@ export function Community({ user }: { user: User }) {
           route = mode + "/" + id;
         return (
           <article className="paper stack" key={id}>
-            <b>{String(r.title || label(r.role))}</b>
+            <b>{r.title ? String(r.title) : tr(label(r.role))}</b>
             {posts ? (
               <>
                 <p>{String(r.description)}</p>
                 <span>
                   {String(r.location)} · {String(r.ownerName)} ·{" "}
-                  {Number(r.remaining)} {unit} · {money(Number(r.price))} per
-                  unit
+                  {Number(r.remaining)} {unit} · {money(Number(r.price))}
+                  {tr(" per unit")}
                 </span>
                 <small>
-                  Closes{" "}
-                  {new Date(String(r.until)).toLocaleDateString("en-IN", {
-                    timeZone: "Asia/Kolkata",
-                  })}
+                  {tr("Closes")}{" "}
+                  {new Date(String(r.until)).toLocaleDateString(
+                    locale + "-IN",
+                    {
+                      timeZone: "Asia/Kolkata",
+                    },
+                  )}
                 </small>
                 <div className="links">
                   {own
@@ -161,7 +167,7 @@ export function Community({ user }: { user: User }) {
             ) : index === 5 ? (
               <>
                 <p>
-                  {String(r.userId)} · {label(r.status)}
+                  {String(r.userId)} · {tr(label(r.status))}
                 </p>
                 {user.adminRole === "SUPER_ADMIN" && r.status === "PENDING" && (
                   <div className="links">
@@ -173,13 +179,13 @@ export function Community({ user }: { user: User }) {
             ) : (
               <>
                 <p>
-                  {String(r.applicantName)} · {Number(r.quantity)} units ·{" "}
-                  {money(Number(r.price) * Number(r.quantity))} ·{" "}
-                  {label(r.status)}
+                  {String(r.applicantName)} · {Number(r.quantity)}
+                  {tr(" units ·")} {money(Number(r.price) * Number(r.quantity))}{" "}
+                  · {tr(label(r.status))}
                 </p>
                 {(r.messages as Row[]).map((m, i) => (
                   <p key={i}>
-                    {m.author === user._id ? "You" : "Partner"} ·{" "}
+                    {m.author === user._id ? tr("You") : tr("Partner")} ·{" "}
                     {String(m.text)}
                   </p>
                 ))}

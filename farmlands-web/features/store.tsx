@@ -23,9 +23,8 @@ import {
   Leaf,
 } from "lucide-react";
 import { useUI } from "@/lib/ui";
-import { LocaleProvider } from "@/lib/i18n";
+import { LocaleProvider, useTranslate } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { LocalizedSite } from "@/components/localized-site";
 import "@/components/language-switcher.css";
 import { call, ApiError, useData, type User } from "@/lib/api";
 import { Auth, isAuth } from "./auth";
@@ -33,8 +32,9 @@ import { Market, Details, Basket } from "./market";
 import { Workspace, Editor, RecordPanel } from "./workspace";
 import { Community } from "./community";
 function Logo() {
+  const tr = useTranslate();
   return (
-    <Link className="logo" href="/" aria-label="FarmLand home">
+    <Link className="logo" href="/" aria-label={tr("FarmLand home")}>
       <svg
         width="42"
         height="42"
@@ -54,11 +54,12 @@ function Logo() {
           fill="#e3f7aa"
         />
       </svg>
-      FarmLand
+      {tr("FarmLand")}
     </Link>
   );
 }
 function Shell() {
+  const tr = useTranslate();
   const path = usePathname(),
     router = useRouter(),
     client = useQueryClient(),
@@ -140,18 +141,22 @@ function Shell() {
                 }
                 href={h}
               >
-                {t}
+                {tr(t)}
               </Link>
             ))}
           </nav>
           <div className="icons">
-            <Link className="icon" href="/saved" aria-label="Saved produce">
+            <Link
+              className="icon"
+              href="/saved"
+              aria-label={tr("Saved produce")}
+            >
               <Heart />
               {likes.length > 0 && <sup>{likes.length}</sup>}
             </Link>
             <button
               className="icon"
-              aria-label="Open basket"
+              aria-label={tr("Open basket")}
               onClick={() => open("Basket")}
             >
               <ShoppingBasket />
@@ -170,13 +175,13 @@ function Shell() {
                 className="primary signin"
                 onClick={() => open("Sign in")}
               >
-                <span>Sign in</span>
+                <span>{tr("Sign in")}</span>
                 <ArrowUpRight />
               </button>
             )}
             <button
               className="mobile"
-              aria-label="Menu"
+              aria-label={tr("Menu")}
               aria-expanded={menu}
               onClick={() => toggle(!menu)}
             >
@@ -188,21 +193,24 @@ function Shell() {
       <main className="wrap">
         {health.error ? (
           <p role="alert" className="paper">
-            Fastify or its database is unavailable. Check the API terminal.{" "}
+            {tr(
+              "Fastify or its database is unavailable. Check the API terminal.",
+            )}{" "}
             <button className="text" onClick={() => client.invalidateQueries()}>
-              Retry
+              {tr("Retry")}
             </button>
           </p>
         ) : null}
         {health.data?.mode === "demo" && (
           <p className="paper">
-            Demo database · Changes are temporary. Use npm run dev from the
-            project root to connect to your configured database.
+            {tr(
+              "Demo database · Changes are temporary. Use npm run dev from the project root to connect to your configured database.",
+            )}
           </p>
         )}
         {workspace || community ? (
           session.isPending ? (
-            <div className="skeleton">Checking account…</div>
+            <div className="skeleton">{tr("Checking account…")}</div>
           ) : user ? (
             community ? (
               <Community user={user} />
@@ -213,21 +221,25 @@ function Shell() {
             <div className="welcome">
               <div className="eyebrow">
                 <Leaf />
-                FarmLand
+                {tr("FarmLand")}
               </div>
               <h1>
                 {workspace
-                  ? "Grow your business"
-                  : "Connect with the community"}
+                  ? tr("Grow your business")
+                  : tr("Connect with the community")}
               </h1>
               <p>
                 {workspace
-                  ? "Register as a farmer to manage land, track crops and list your harvest. Already have an account? Sign in to open your workspace."
-                  : "Sign in to explore procurement, donations, farm visits and consultations."}
+                  ? tr(
+                      "Register as a farmer to manage land, track crops and list your harvest. Already have an account? Sign in to open your workspace.",
+                    )
+                  : tr(
+                      "Sign in to explore procurement, donations, farm visits and consultations.",
+                    )}
               </p>
               <div className="tools">
                 <button className="primary" onClick={() => open("Sign in")}>
-                  Sign in
+                  {tr("Sign in")}
                 </button>
                 <button
                   className="outline"
@@ -237,7 +249,7 @@ function Shell() {
                     })
                   }
                 >
-                  Create account
+                  {tr("Create account")}
                 </button>
               </div>
             </div>
@@ -250,17 +262,17 @@ function Shell() {
         <Logo />
         <p role="status">
           {health.isPending
-            ? "Checking API…"
+            ? tr("Checking API…")
             : health.error
-              ? "API unavailable"
+              ? tr("API unavailable")
               : health.data?.mode === "demo"
-                ? "Demo database"
+                ? tr("Demo database")
                 : health.data?.services?.database === "connected"
-                  ? "Fastify · Database connected"
-                  : "Check API configuration"}
+                  ? tr("Fastify · Database connected")
+                  : tr("Check API configuration")}
         </p>
-        <Link href="/community">Community</Link>
-        <Link href="/workspace">Workspace</Link>
+        <Link href="/community">{tr("Community")}</Link>
+        <Link href="/workspace">{tr("Workspace")}</Link>
       </footer>
       <Dialog.Root
         open={!!panel}
@@ -272,8 +284,16 @@ function Shell() {
           <Dialog.Overlay className="overlay" />
           <Dialog.Content className="dialog" aria-describedby={undefined}>
             <div className="bar">
-              <Dialog.Title>{name}</Dialog.Title>
-              <Dialog.Close aria-label="Close">
+              <Dialog.Title>
+                {name.startsWith("Edit ")
+                  ? tr("Edit") +
+                    " " +
+                    tr(
+                      name.slice(5).replace(/^./, (c) => c.toUpperCase()),
+                    ).toLowerCase()
+                  : tr(name)}
+              </Dialog.Title>
+              <Dialog.Close aria-label={tr("Close")}>
                 <X />
               </Dialog.Close>
             </div>
@@ -282,7 +302,7 @@ function Shell() {
                 <Editor />
               ) : data?.logout ? (
                 <button className="primary" onClick={() => logout(true)}>
-                  End all sessions
+                  {tr("End all sessions")}
                 </button>
               ) : isAuth(name) ? (
                 <Auth />
@@ -294,15 +314,16 @@ function Shell() {
                 <div className="stack">
                   <CheckCircle2 />
                   <p>
-                    Your order is with the farmer. Track their response in
-                    Orders.
+                    {tr(
+                      "Your order is with the farmer. Track their response in Orders.",
+                    )}
                   </p>
                   <Link
                     className="primary"
                     href="/workspace/Orders"
                     onClick={() => open()}
                   >
-                    View orders
+                    {tr("View orders")}
                   </Link>
                 </div>
               ) : name === "My account" ? (
@@ -317,12 +338,12 @@ function Shell() {
                         t === "Workspace" ? "/workspace" : "/workspace/" + t
                       }
                     >
-                      {t}
+                      {tr(t)}
                     </Link>
                   ))}
                   <button className="text" onClick={() => logout()}>
                     <LogOut />
-                    Sign out
+                    {tr("Sign out")}
                   </button>
                 </div>
               ) : data ? (
@@ -349,9 +370,9 @@ export default function Store() {
   return (
     <LocaleProvider>
       <QueryClientProvider client={client}>
-        <LocalizedSite>
+        <div className="farmLocalizedRoot">
           <Shell />
-        </LocalizedSite>
+        </div>
       </QueryClientProvider>
     </LocaleProvider>
   );

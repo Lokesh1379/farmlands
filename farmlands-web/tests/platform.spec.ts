@@ -267,3 +267,34 @@ test("regional language selector fits small and tablet headers", async ({ page: 
   await p.reload();
   await expect(trigger.locator(".farmLanguageName")).toHaveText("മലയാളം");
 });
+
+test("language changes translate React dialogs and preserve produce names", async ({ page: p }) => {
+  await p.goto("/");
+  const names = [
+    ["తెలుగు", "te", "లాగిన్ అవ్వండి"],
+    ["हिन्दी", "hi", "लॉग इन करें"],
+    ["தமிழ்", "ta", "உள்நுழையவும்"],
+    ["മലയാളം", "ml", "ലോഗിൻ ചെയ്യുക"],
+    ["English", "en", "Sign in"],
+  ] as const;
+  const catalogs = {
+    en: (await import("../lib/locales/en.json")).default,
+    te: (await import("../lib/locales/te.json")).default,
+    hi: (await import("../lib/locales/hi.json")).default,
+    ta: (await import("../lib/locales/ta.json")).default,
+    ml: (await import("../lib/locales/ml.json")).default,
+  };
+  for (const [native, code, signin] of names) {
+    const catalog = catalogs[code];
+    expect(Object.keys(catalog).sort()).toEqual(Object.keys(catalogs.en).sort());
+    await p.locator(".farmLanguageButton").click();
+    await p.getByRole("option").filter({ hasText: native }).click();
+    await expect(p.getByRole("heading", { name: catalog["Fresh picks"] })).toBeVisible();
+    await expect(p.getByText("Vine Tomatoes", { exact: true })).toBeVisible();
+    await p.getByRole("button", { name: signin, exact: true }).click();
+    await expect(dialog(p).getByRole("heading", { name: signin })).toBeVisible();
+    await expect(dialog(p).getByLabel(catalog.Email, { exact: true })).toBeVisible();
+    await expect(dialog(p).getByLabel(catalog.Password, { exact: true })).toBeVisible();
+    await dialog(p).getByRole("button", { name: catalog.Close, exact: true }).click();
+  }
+});

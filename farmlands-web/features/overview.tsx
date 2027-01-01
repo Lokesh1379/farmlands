@@ -1,3 +1,4 @@
+import { useTranslate } from "@/lib/i18n";
 import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
 import {
@@ -49,6 +50,7 @@ const dashboards: Record<string, [string, Metric[]]> = {
   ],
 };
 export function Overview({ user }: { user: User }) {
+  const tr = useTranslate();
   const [title, metrics] = dashboards[user.role];
   const queries = useQueries({
     queries: metrics.map(([, path]) => ({
@@ -61,8 +63,11 @@ export function Overview({ user }: { user: User }) {
   return (
     <>
       <div className="welcomeDash">
-        <div className="eyebrow">{title}</div>
-        <h2>Welcome, {user.firstName}</h2>
+        <div className="eyebrow">{tr(title)}</div>
+        <h2>
+          {tr("Welcome, ")}
+          {user.firstName}
+        </h2>
         <Link
           className="lime"
           href={
@@ -74,10 +79,10 @@ export function Overview({ user }: { user: User }) {
           }
         >
           {user.role === "FARMER"
-            ? "Manage inventory"
+            ? tr("Manage inventory")
             : user.role === "CUSTOMER"
-              ? "Browse produce"
-              : "Open community"}
+              ? tr("Browse produce")
+              : tr("Open community")}
           <ArrowUpRight />
         </Link>
       </div>
@@ -88,12 +93,12 @@ export function Overview({ user }: { user: User }) {
           return (
             <Link key={title} href={href}>
               <Icon />
-              <span>{title}</span>
+              <span>{tr(title)}</span>
               <b>
                 {q.isPending
                   ? "…"
                   : q.error
-                    ? "Unavailable"
+                    ? tr("Unavailable")
                     : String(
                         (q.data?.pagination as Row)?.total ??
                           rows(q.data).length,
@@ -104,15 +109,16 @@ export function Overview({ user }: { user: User }) {
         })}
       </div>
       <div className="bar">
-        <h3>{metrics[0][0]}</h3>
+        <h3>{tr(metrics[0][0])}</h3>
         <Link className="text" href={metrics[0][2]}>
-          View all <ArrowUpRight />
+          {tr("View all ")}
+          <ArrowUpRight />
         </Link>
       </div>
       {queries[0].error ? (
         <p role="alert">{queries[0].error.message}</p>
       ) : !entries.length ? (
-        <p className="empty">No records to show yet.</p>
+        <p className="empty">{tr("No records to show yet.")}</p>
       ) : (
         entries.slice(0, 5).map((r, i) => (
           <Link href={metrics[0][2]} className="paper recordTitle" key={i}>
@@ -123,10 +129,10 @@ export function Overview({ user }: { user: User }) {
             </b>
             <span>
               {r.totalArea
-                ? String(r.totalArea) + " " + label(r.areaUnit)
+                ? String(r.totalArea) + " " + tr(label(r.areaUnit))
                 : new Date(String(r.createdAt)).toLocaleDateString("en-IN")}
             </span>
-            <small>{label(r.status)}</small>
+            <small>{tr(label(r.status))}</small>
           </Link>
         ))
       )}
