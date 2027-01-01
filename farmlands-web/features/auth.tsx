@@ -1,3 +1,4 @@
+import { useTranslate } from "@/lib/i18n";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
@@ -48,6 +49,7 @@ const otp: Record<string, string> = {
 };
 export const isAuth = (name: string) => name in flows || name === "Link Google";
 export function Auth() {
+  const tr = useTranslate();
   const { open, panel, user } = useUI(),
     client = useQueryClient();
   const name = panel!.name,
@@ -58,7 +60,7 @@ export function Auth() {
   const id = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   async function done(message: string) {
     await client.invalidateQueries({ queryKey: ["auth/me"] });
-    toast.success(message);
+    toast.success(tr(message));
     open(data.next as string | undefined);
   }
   return (
@@ -70,8 +72,9 @@ export function Auth() {
         "Accept invitation",
       ].includes(name) && (
         <p>
-          Use at least 8 characters, including upper and lower case letters and
-          a number.
+          {tr(
+            "Use at least 8 characters, including upper and lower case letters and a number.",
+          )}
         </p>
       )}
       {path && (
@@ -106,13 +109,15 @@ export function Auth() {
             if ((result.user as Row)?.verificationEmailSent === false) {
               open("Resend verification", { email: values.email });
               toast.error(
-                "Verification email was not sent. Check delivery settings before retrying.",
+                tr(
+                  "Verification email was not sent. Check delivery settings before retrying.",
+                ),
               );
               return;
             }
             if (result.challengeId) {
               setChallenge(String(result.challengeId));
-              toast.success("Check your phone for the code");
+              toast.success(tr("Check your phone for the code"));
               return;
             }
             if (result.registrationToken)
@@ -128,7 +133,7 @@ export function Auth() {
                 "Resend verification",
               ].includes(name)
             ) {
-              toast.success("Check your inbox to continue");
+              toast.success(tr("Check your inbox to continue"));
               open("Sign in");
               return;
             }
@@ -154,27 +159,27 @@ export function Auth() {
                 { challengeId: challenge },
               );
               setChallenge(String(res.challengeId || challenge));
-              toast.success("Another code was sent");
+              toast.success(tr("Another code was sent"));
             } catch (e) {
               toast.error((e as Error).message);
             }
           }}
         >
-          Resend code
+          {tr("Resend code")}
         </button>
       )}
       {id && ["Sign in", "Create account", "Link Google"].includes(name) && (
         <div className="stack">
           {name === "Create account" && (
             <label>
-              Google account type
+              {tr("Google account type")}
               <select
                 value={googleRole}
                 onChange={(e) => setGoogleRole(e.target.value)}
               >
                 {roles.map((r) => (
                   <option key={r} value={r}>
-                    {label(r)}
+                    {tr(label(r))}
                   </option>
                 ))}
               </select>
@@ -199,7 +204,7 @@ export function Auth() {
                   toast.error((e as Error).message);
                 }
               }}
-              onError={() => toast.error("Google sign-in failed")}
+              onError={() => toast.error(tr("Google sign-in failed"))}
             />
           </GoogleOAuthProvider>
         </div>
@@ -220,7 +225,7 @@ export function Auth() {
                 : ["Sign in"]
           ).map((t) => (
             <button key={t} onClick={() => open(t, { next: data.next })}>
-              {t}
+              {tr(t)}
             </button>
           ))}
         </div>

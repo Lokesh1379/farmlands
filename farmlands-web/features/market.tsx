@@ -1,3 +1,4 @@
+import { useTranslate } from "@/lib/i18n";
 import { useState, useEffect } from "react";
 import {
   Heart,
@@ -68,6 +69,7 @@ const slides = [
   ],
 ];
 function Hero() {
+  const tr = useTranslate();
   const [index, set] = useState(0),
     [tag, title, italic, cta, img] = slides[index];
   const { open, user } = useUI();
@@ -84,19 +86,19 @@ function Hero() {
       <div className="heroCopy">
         <div className="eyebrow">
           <Leaf size={17} />
-          {tag}
+          {tr(tag)}
         </div>
         <h1>
-          {title}
+          {tr(title)}
           <br />
-          <em>{italic}</em>
+          <em>{tr(italic)}</em>
         </h1>
         {index === 1 && !user ? (
           <button
             className="lime"
             onClick={() => open("Create account", { role: "FARMER" })}
           >
-            {cta}
+            {tr(cta)}
             <ArrowRight />
           </button>
         ) : (
@@ -104,7 +106,7 @@ function Hero() {
             className="lime"
             href={["#produce", "/workspace", "/community"][index]}
           >
-            {cta}
+            {tr(cta)}
             <ArrowRight />
           </Link>
         )}
@@ -112,7 +114,7 @@ function Hero() {
       <div className="slideButtons">
         {[ChevronLeft, ChevronRight].map((Icon, i) => (
           <button
-            aria-label={i ? "Next slide" : "Previous slide"}
+            aria-label={i ? tr("Next slide") : tr("Previous slide")}
             key={i}
             onClick={() => set((index + (i ? 1 : 2)) % 3)}
           >
@@ -125,7 +127,7 @@ function Hero() {
           <button
             key={i}
             className={index === i ? "active" : ""}
-            aria-label={s[0]}
+            aria-label={tr(s[0])}
             onClick={() => set(i)}
           />
         ))}
@@ -134,6 +136,7 @@ function Hero() {
   );
 }
 function ProductCard({ p }: { p: Product }) {
+  const tr = useTranslate();
   const { open, likes, like } = useUI();
   return (
     <article className="product">
@@ -143,7 +146,8 @@ function ProductCard({ p }: { p: Product }) {
       >
         <img src={photo(p)} referrerPolicy="no-referrer" alt="" />
         <span className="meta">
-          {label(p.category)} · {p.minimumOrderQuantity} {unit(p)} minimum
+          {tr(label(p.category))} · {p.minimumOrderQuantity} {unit(p)}
+          {tr(" minimum")}
         </span>
         <strong>{p.title}</strong>
         <b>
@@ -152,7 +156,7 @@ function ProductCard({ p }: { p: Product }) {
       </button>
       <button
         className="heart"
-        aria-label={"Save " + p.title}
+        aria-label={tr("Save {name}", { name: p.title })}
         aria-pressed={likes.includes(p._id)}
         onClick={() => like(p._id)}
       >
@@ -160,7 +164,7 @@ function ProductCard({ p }: { p: Product }) {
       </button>
       <button
         className="add"
-        aria-label={"Choose " + p.title}
+        aria-label={tr("Choose {name}", { name: p.title })}
         onClick={() => open("Produce details", { id: p._id })}
       >
         <Plus />
@@ -169,6 +173,7 @@ function ProductCard({ p }: { p: Product }) {
   );
 }
 export function Market({ saved = false }: { saved?: boolean }) {
+  const tr = useTranslate();
   const { likes } = useUI();
   const [query, setQ] = useState(""),
     [search, setSearch] = useState(""),
@@ -214,14 +219,14 @@ export function Market({ saved = false }: { saved?: boolean }) {
       {!saved && <Hero />}
       <section id="produce">
         <div className="bar">
-          <h2>{saved ? "Saved produce" : "Fresh picks"}</h2>
+          <h2>{saved ? tr("Saved produce") : tr("Fresh picks")}</h2>
           <div className="tools">
             <label className="search">
               <Search size={18} />
               <input
-                aria-label="Search produce"
+                aria-label={tr("Search produce")}
                 type="search"
-                placeholder="Search produce…"
+                placeholder={tr("Search produce…")}
                 value={query}
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -232,7 +237,8 @@ export function Market({ saved = false }: { saved?: boolean }) {
               onClick={() => setShow(!show)}
             >
               <SlidersHorizontal />
-              Filters{Object.keys(filters).length > 0 && " •"}
+              {tr("Filters")}
+              {Object.keys(filters).length > 0 && " •"}
             </button>
           </div>
         </div>
@@ -254,14 +260,14 @@ export function Market({ saved = false }: { saved?: boolean }) {
               submit="Apply filters"
               save={async (d) => {
                 if (Number(d.minPrice) > Number(d.maxPrice))
-                  throw Error("Check the price range");
+                  throw Error(tr("Check the price range"));
                 filter(d);
                 setPage(1);
                 setShow(false);
               }}
             />
             <button className="text" onClick={clear}>
-              Reset all
+              {tr("Reset all")}
             </button>
           </div>
         )}
@@ -277,11 +283,11 @@ export function Market({ saved = false }: { saved?: boolean }) {
                 }}
               >
                 <Icon />
-                {t}
+                {tr(t)}
               </button>
             ))}
             <select
-              aria-label="More categories"
+              aria-label={tr("More categories")}
               value={
                 ["PULSES", "OILSEEDS", "FLOWERS", "OTHER"].includes(category)
                   ? category
@@ -292,26 +298,26 @@ export function Market({ saved = false }: { saved?: boolean }) {
                 setPage(1);
               }}
             >
-              <option value="">More</option>
+              <option value="">{tr("More")}</option>
               {["PULSES", "OILSEEDS", "FLOWERS", "OTHER"].map((c) => (
                 <option key={c} value={c}>
-                  {label(c)}
+                  {tr(label(c))}
                 </option>
               ))}
             </select>
           </div>
           <select
-            aria-label="Sort"
+            aria-label={tr("Sort")}
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
               setPage(1);
             }}
           >
-            <option value="NEWEST">Newest first</option>
-            <option value="PRICE_LOW_TO_HIGH">Price ↑</option>
-            <option value="PRICE_HIGH_TO_LOW">Price ↓</option>
-            <option value="OLDEST">Oldest first</option>
+            <option value="NEWEST">{tr("Newest first")}</option>
+            <option value="PRICE_LOW_TO_HIGH">{tr("Price ↑")}</option>
+            <option value="PRICE_HIGH_TO_LOW">{tr("Price ↓")}</option>
+            <option value="OLDEST">{tr("Oldest first")}</option>
           </select>
         </div>
         <State query={res} />
@@ -324,24 +330,24 @@ export function Market({ saved = false }: { saved?: boolean }) {
           <div className="empty">
             <Leaf />
             {saved
-              ? "Save produce using the heart on each item."
-              : "No produce matches this selection."}
+              ? tr("Save produce using the heart on each item.")
+              : tr("No produce matches this selection.")}
             <button className="text" onClick={clear}>
-              Clear filters
+              {tr("Clear filters")}
             </button>
           </div>
         )}
         {(res.data?.pagination.totalPages || 0) > 1 && (
           <div className="links">
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-              Previous
+              {tr("Previous")}
             </button>
             {page}
             <button
               disabled={page === res.data?.pagination.totalPages}
               onClick={() => setPage(page + 1)}
             >
-              Next
+              {tr("Next")}
             </button>
           </div>
         )}
@@ -350,6 +356,7 @@ export function Market({ saved = false }: { saved?: boolean }) {
   );
 }
 export function Details() {
+  const tr = useTranslate();
   const { panel, open, line, basket, user } = useUI();
   const res = useData<{
     product: Product;
@@ -380,16 +387,20 @@ export function Details() {
         {farm.farmName} · {farm.address.district}, {farm.address.state}
       </span>
       <p>
-        Grown by {farmer.displayName} · {label(p.grade)} grade
+        {tr("Grown by ")}
+        {farmer.displayName} · {tr(label(p.grade))}
+        {tr(" grade")}
       </p>
       {p.description && <p>{p.description}</p>}
       <strong>
         {money(p.pricePerUnit)} / {unit(p)} · {p.availableQuantity} {unit(p)}{" "}
-        available
+        {tr("available")}
       </strong>
       {p.bulkPricing.map((t) => (
         <p key={t.minimumQuantity}>
-          From {t.minimumQuantity} {unit(p)} · {money(t.pricePerUnit)} each
+          {tr("From ")}
+          {t.minimumQuantity} {unit(p)} · {money(t.pricePerUnit)}
+          {tr(" each")}
         </p>
       ))}
       {eligible ? (
@@ -402,7 +413,8 @@ export function Details() {
           }}
         >
           <label>
-            Quantity ({unit(p)})
+            {tr("Quantity (")}
+            {unit(p)})
             <input
               required
               type="number"
@@ -415,7 +427,8 @@ export function Details() {
           </label>
           {p.pricingType === "NEGOTIABLE" && (
             <label>
-              Your offer per {unit(p)} (₹)
+              {tr("Your offer per ")}
+              {unit(p)} (₹)
               <input
                 required
                 type="number"
@@ -428,17 +441,17 @@ export function Details() {
           <button className="primary">
             <ShoppingBasket />
             {basket.some((l) => l.product._id === p._id)
-              ? "Update basket"
-              : "Add to basket"}{" "}
+              ? tr("Update basket")
+              : tr("Add to basket")}{" "}
             · {money(price(item) * qty)}
           </button>
         </form>
       ) : (
         <p>
-          Ordering is available to{" "}
+          {tr("Ordering is available to")}{" "}
           {p.buyerType === "BOTH"
-            ? "customers and factories"
-            : label(p.buyerType) + " accounts"}
+            ? tr("customers and factories")
+            : tr(label(p.buyerType)) + " " + tr("accounts")}
           .
         </p>
       )}
@@ -446,15 +459,16 @@ export function Details() {
   );
 }
 export function Basket() {
+  const tr = useTranslate();
   const { basket, line, open, user, panel } = useUI();
   const client = useQueryClient();
   if (!basket.length)
     return (
       <div className="empty">
         <ShoppingBasket />
-        Your basket is empty.
+        {tr("Your basket is empty.")}
         <button className="text" onClick={() => open()}>
-          Continue browsing
+          {tr("Continue browsing")}
         </button>
       </div>
     );
@@ -463,10 +477,15 @@ export function Basket() {
     return (
       <>
         <p>
-          {l.qty} {unit(l.product)} of {l.product.title} ·{" "}
-          {money(price(l) * l.qty)}
+          {l.qty} {unit(l.product)}
+          {tr(" of ")}
+          {l.product.title} · {money(price(l) * l.qty)}
         </p>
-        <p>Request confirmation from the farmer. No payment is taken here.</p>
+        <p>
+          {tr(
+            "Request confirmation from the farmer. No payment is taken here.",
+          )}
+        </p>
         <Form
           submit={l.offer ? "Submit offer" : "Place order"}
           fields={[
@@ -489,7 +508,7 @@ export function Basket() {
             line({ ...l, qty: 0 });
             client.invalidateQueries();
             open("Order sent");
-            toast.success("Sent to farmer");
+            toast.success(tr("Sent to farmer"));
           }}
         />
       </>
@@ -508,10 +527,10 @@ export function Basket() {
               </p>
               <div className="links">
                 <button onClick={() => open("Produce details", { id: p._id })}>
-                  Edit
+                  {tr("Edit")}
                 </button>
                 <button
-                  aria-label="Remove item"
+                  aria-label={tr("Remove item")}
                   onClick={() => line({ ...item, qty: 0 })}
                 >
                   <Trash2 />
@@ -524,17 +543,19 @@ export function Basket() {
                 !user
                   ? open("Sign in", { next: "Basket" })
                   : !["CUSTOMER", "FACTORY"].includes(user.role)
-                    ? toast.error("Use a buyer account")
+                    ? toast.error(tr("Use a buyer account"))
                     : open("Delivery address", { item })
               }
             >
-              Checkout
+              {tr("Checkout")}
             </button>
           </div>
         );
       })}
       <p>
-        Each listing is ordered separately so farmers can confirm independently.
+        {tr(
+          "Each listing is ordered separately so farmers can confirm independently.",
+        )}
       </p>
     </div>
   );

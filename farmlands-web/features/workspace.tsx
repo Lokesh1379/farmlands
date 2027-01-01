@@ -1,3 +1,4 @@
+import { LANGUAGES, useLocale, useTranslate, type Locale } from "@/lib/i18n";
 import { Overview } from "./overview";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -241,12 +242,10 @@ function fieldsFor(
         f("firstName"),
         f("lastName"),
         f("displayName"),
-        choice("preferredLanguage", [
-          ["en", "English"],
-          ["te", "Telugu"],
-          ["hi", "Hindi"],
-          ["ta", "Tamil"],
-        ]),
+        choice(
+          "preferredLanguage",
+          LANGUAGES.map(({ code, nativeName }) => [code, nativeName]),
+        ),
         ...address.map((k) => f(k, undefined, "text", true)),
       ];
     case "Farmer profile":
@@ -295,6 +294,7 @@ function format(key: string, v: unknown): string {
   return String(v).match(/^[A-Z_]+$/) ? label(v) : String(v);
 }
 function RecordView({ record }: { record: Row }) {
+  const tr = useTranslate();
   return (
     <dl>
       {Object.entries(record)
@@ -306,7 +306,7 @@ function RecordView({ record }: { record: Row }) {
         )
         .map(([k, v]) => (
           <div key={k}>
-            <dt>{label(k)}</dt>
+            <dt>{tr(label(k))}</dt>
             <dd>{format(k, v)}</dd>
           </div>
         ))}
@@ -314,6 +314,8 @@ function RecordView({ record }: { record: Row }) {
   );
 }
 export function Editor() {
+  const tr = useTranslate();
+  const { setLocale } = useLocale();
   const { panel, open } = useUI(),
     client = useQueryClient(),
     d = panel!.data!,
@@ -345,17 +347,19 @@ export function Editor() {
     <>
       {missing && (
         <p>
-          First add an available {missing.title?.toLowerCase()} in your
-          workspace.
+          {tr("First add an available ")}
+          {missing.title?.toLowerCase()}
+          {tr(" in your workspace.")}
         </p>
       )}
       {group === "Inventory" && create && (
         <p>
-          For harvested produce, select both the farm and its harvested crop.
-          Leave crop blank for supplies.
+          {tr(
+            "For harvested produce, select both the farm and its harvested crop. Leave crop blank for supplies.",
+          )}
         </p>
       )}
-      {d.note ? <p>{String(d.note)}</p> : null}
+      {d.note ? <p>{tr(String(d.note))}</p> : null}
       <Form
         fields={fields}
         initial={initial}
@@ -378,7 +382,7 @@ export function Editor() {
           }
           if (body.image) {
             if (!String(body.image).startsWith("https://"))
-              throw Error("Choose an HTTPS photo");
+              throw Error(tr("Choose an HTTPS photo"));
             body.images = [{ url: body.image, displayOrder: 0 }];
             delete body.image;
           }
@@ -404,9 +408,16 @@ export function Editor() {
             String(d.method || (create ? "POST" : "PATCH")),
             Object.keys(payload).length ? payload : undefined,
           );
+          if (
+            group === "Profile" &&
+            LANGUAGES.some(
+              (language) => language.code === body.preferredLanguage,
+            )
+          )
+            setLocale(body.preferredLanguage as Locale);
           await client.invalidateQueries();
           open();
-          toast.success("Changes saved");
+          toast.success(tr("Changes saved"));
         }}
       />
     </>
@@ -437,6 +448,7 @@ export function RecordPanel() {
   );
 }
 function Actions({ group: g, r, user }: { group: string; r: Row; user: User }) {
+  const tr = useTranslate();
   const { open } = useUI(),
     base = resources[g] + "/" + itemId(r),
     s = String(r.status);
@@ -461,7 +473,7 @@ function Actions({ group: g, r, user }: { group: string; r: Row; user: User }) {
           })
         }
       >
-        {title}
+        {tr(title)}
       </button>
     );
   }
@@ -494,7 +506,7 @@ function Actions({ group: g, r, user }: { group: string; r: Row; user: User }) {
             })
           }
         >
-          Edit
+          {tr("Edit")}
         </button>
       )}
       {g === "Farms" &&
@@ -531,7 +543,7 @@ function Actions({ group: g, r, user }: { group: string; r: Row; user: User }) {
               open("Transactions", { path: base + "/transactions" })
             }
           >
-            Transactions
+            {tr("Transactions")}
           </button>
           {s === "ACTIVE" && action("Archive", base + "/archive")}
         </>
@@ -591,17 +603,21 @@ function Actions({ group: g, r, user }: { group: string; r: Row; user: User }) {
             "DELETE",
           )}
           <button onClick={() => open("Change password")}>
-            Change password
+            {tr("Change password")}
           </button>
-          <button onClick={() => open("Verify mobile")}>Verify mobile</button>
+          <button onClick={() => open("Verify mobile")}>
+            {tr("Verify mobile")}
+          </button>
           {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
-            <button onClick={() => open("Link Google")}>Link Google</button>
+            <button onClick={() => open("Link Google")}>
+              {tr("Link Google")}
+            </button>
           )}
         </>
       )}
       {g === "Sessions" &&
         (r.isCurrent ? (
-          <span>Current session</span>
+          <span>{tr("Current session")}</span>
         ) : (
           action("Revoke session", base, [], {}, "DELETE")
         ))}
@@ -609,6 +625,7 @@ function Actions({ group: g, r, user }: { group: string; r: Row; user: User }) {
   );
 }
 export function Workspace({ group, user }: { group: string; user: User }) {
+  const tr = useTranslate();
   const list = tabs(user),
     g = list.includes(group) ? group : list[0];
   const [page, setPage] = useState(1),
@@ -627,7 +644,7 @@ export function Workspace({ group, user }: { group: string; user: User }) {
           <span>{user.firstName[0]}</span>
           <div>
             {user.firstName}
-            <small>{label(user.role)}</small>
+            <small>{tr(label(user.role))}</small>
           </div>
         </div>
         {list.map((t) => (
@@ -636,12 +653,12 @@ export function Workspace({ group, user }: { group: string; user: User }) {
             key={t}
             href={"/workspace/" + encodeURIComponent(t)}
           >
-            {t}
+            {tr(t)}
             <ChevronRight />
           </Link>
         ))}
         <Link href="/community">
-          Community
+          {tr("Community")}
           <ArrowUpRight />
         </Link>
       </aside>
@@ -651,7 +668,7 @@ export function Workspace({ group, user }: { group: string; user: User }) {
         ) : (
           <>
             <div className="bar">
-              <h2>{g}</h2>
+              <h2>{tr(g)}</h2>
               {createNames[g] && (
                 <button
                   className="primary"
@@ -665,7 +682,7 @@ export function Workspace({ group, user }: { group: string; user: User }) {
                   }
                 >
                   <Plus />
-                  {createNames[g]}
+                  {tr(createNames[g])}
                 </button>
               )}
               {g === "Sessions" && (
@@ -673,7 +690,7 @@ export function Workspace({ group, user }: { group: string; user: User }) {
                   className="outline"
                   onClick={() => open("Sign out everywhere", { logout: true })}
                 >
-                  Sign out everywhere
+                  {tr("Sign out everywhere")}
                 </button>
               )}
             </div>
@@ -686,8 +703,10 @@ export function Workspace({ group, user }: { group: string; user: User }) {
             )}
             {q.data && !single && !records.length && (
               <div className="empty">
-                No {g.toLowerCase()} yet.
-                {g === "Orders" && <Link href="/">Explore the market</Link>}
+                {tr("No records to show yet.")}
+                {g === "Orders" && (
+                  <Link href="/">{tr("Explore the market")}</Link>
+                )}
               </div>
             )}
             {records.map((r, i) => {
@@ -735,7 +754,7 @@ export function Workspace({ group, user }: { group: string; user: User }) {
                   >
                     <b>{title}</b>
                     <span>{String(info)}</span>
-                    <small>{label(r.status)}</small>
+                    <small>{tr(label(r.status))}</small>
                     <ChevronRight />
                   </button>
                   <Actions group={g} r={r} user={user} />
@@ -745,14 +764,14 @@ export function Workspace({ group, user }: { group: string; user: User }) {
             {pagination && Number(pagination.totalPages) > 1 && (
               <div className="links">
                 <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-                  Previous
+                  {tr("Previous")}
                 </button>
                 {page}
                 <button
                   disabled={page >= Number(pagination.totalPages)}
                   onClick={() => setPage(page + 1)}
                 >
-                  Next
+                  {tr("Next")}
                 </button>
               </div>
             )}
