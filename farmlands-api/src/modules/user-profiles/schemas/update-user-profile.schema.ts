@@ -1,3 +1,4 @@
+import { localeSchema } from "../../../localization/locale.js";
 import { z } from "zod";
 
 const optionalNullableString = (maxLength: number) =>
@@ -17,7 +18,7 @@ export const updateUserProfileSchema = z
 
     gender: optionalNullableString(30),
 
-    preferredLanguage: z.string().trim().min(2).max(10).optional(),
+    preferredLanguage: localeSchema.optional(),
 
     address: z
       .object({

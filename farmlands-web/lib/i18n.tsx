@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useState,
   type ReactNode,
@@ -17,6 +18,8 @@ export const LANGUAGES = [
 ] as const;
 export type Locale = (typeof LANGUAGES)[number]["code"];
 const STORAGE_KEY = "farmland.language";
+export const isLocale = (value: unknown): value is Locale =>
+  LANGUAGES.some(({ code }) => code === value);
 
 // English source phrases are stable UI keys, never API identifiers or user data.
 import en from "./locales/en.json";
@@ -61,16 +64,24 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [selected, setSelected] = useState(false);
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (LANGUAGES.some((language) => language.code === stored)) {
-        updateLocale(stored as Locale);
+      const linkLocale = ["/verify-email", "/reset-password"].includes(
+        location.pathname,
+      )
+        ? new URLSearchParams(location.search).get("lang")
+        : null;
+      const stored = isLocale(linkLocale)
+        ? linkLocale
+        : localStorage.getItem(STORAGE_KEY);
+      if (isLocale(stored)) {
+        updateLocale(stored);
+        if (isLocale(linkLocale)) localStorage.setItem(STORAGE_KEY, linkLocale);
         setSelected(true);
       }
     } catch {
       /* Private browsing can restrict storage. */
     }
   }, []);
-  function setLocale(next: Locale) {
+  const setLocale = useCallback((next: Locale) => {
     updateLocale(next);
     setSelected(true);
     try {
@@ -78,7 +89,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     } catch {
       /* harmless */
     }
-  }
+  }, []);
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);

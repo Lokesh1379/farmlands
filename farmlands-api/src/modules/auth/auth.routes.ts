@@ -1,3 +1,4 @@
+import { normalizeLocale } from "../../localization/locale.js";
 import type { FastifyPluginAsync } from "fastify";
 import { registerSchema } from "./schemas/register.schema.js";
 import { verifyEmailSchema } from "./schemas/verify-email.schema.js";
@@ -750,6 +751,7 @@ const authRoutes: FastifyPluginAsync = async (app) => {
         const result = await loginWithGoogle({
           idToken: parsed.data.idToken,
           role: parsed.data.role,
+          preferredLanguage: parsed.data.preferredLanguage,
           deviceName: "Web Browser",
           userAgent: request.headers["user-agent"],
           ipAddress: request.ip,
@@ -934,6 +936,7 @@ const authRoutes: FastifyPluginAsync = async (app) => {
         const challenge = await createOTPChallenge({
           destination: phone,
           purpose,
+          locale: normalizeLocale(request.headers["accept-language"]),
         });
 
         return reply.code(200).send({
@@ -1343,6 +1346,7 @@ const authRoutes: FastifyPluginAsync = async (app) => {
         const challenge = await createOTPChallenge({
           destination: parsed.data.phone,
           purpose: OTPPurpose.VERIFY_PHONE,
+          locale: normalizeLocale(request.headers["accept-language"]),
           userId: new Types.ObjectId(request.user._id),
         });
 
@@ -1751,7 +1755,7 @@ const authRoutes: FastifyPluginAsync = async (app) => {
       }
 
       try {
-        const result = await requestPhonePasswordReset(parsed.data.phone);
+        const result = await requestPhonePasswordReset(parsed.data.phone, normalizeLocale(request.headers["accept-language"]));
 
         // Do not reveal whether an account exists.
         // Only eligible accounts receive an actual OTP.

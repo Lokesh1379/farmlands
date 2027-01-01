@@ -299,3 +299,37 @@ test("language changes translate React dialogs and preserve produce names", asyn
     await dialog(p).getByRole("button", { name: catalog.Close, exact: true }).click();
   }
 });
+
+test("account language follows a user across browser contexts and login errors are translated", async ({ page: p, browser }) => {
+  await login(p, "customer");
+  const choose = async (page: Page, name: string) => {
+    await page.locator(".farmLanguageButton").click();
+    await page.getByRole("option").filter({ hasText: name }).click();
+    await expect(page.locator(".farmLanguageName")).toHaveText(name);
+  };
+  await choose(p, "తెలుగు");
+  const profile = await p.request.get("/api/v1/users/me/profile");
+  expect((await profile.json()).data.profile.preferredLanguage).toBe("te");
+  const independent = await browser.newContext({baseURL: "http://127.0.0.1:3000"});
+  try {
+    const second = await independent.newPage();
+    await login(second, "customer");
+    await expect(second.locator("html")).toHaveAttribute("lang", "te");
+    await expect(second.locator(".farmLanguageName")).toHaveText("తెలుగు");
+    await choose(second, "English");
+    await expect(second.locator("html")).toHaveAttribute("lang", "en");
+    await p.reload();
+    await expect(p.locator(".farmLanguageName")).toHaveText("English");
+  } finally {
+    await independent.close();
+  }
+  await p.locator("button.account").click();
+  await dialog(p).getByRole("button", {name: "Sign out", exact: true}).click();
+  await expect(p.getByRole("button", {name: "Sign in", exact: true})).toBeVisible();
+  await choose(p, "తెలుగు");
+  await p.getByRole("button", {name: "లాగిన్ అవ్వండి", exact: true}).click();
+  await dialog(p).locator('[name="email"]').fill("customer@example.test");
+  await dialog(p).locator('[name="password"]').fill("wrong-password");
+  await dialog(p).getByRole("button", {name: "లాగిన్ అవ్వండి", exact: true}).click();
+  await expect(dialog(p).getByRole("alert")).toContainText("పాస్‌వర్డ్ తప్పు");
+});

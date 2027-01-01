@@ -1,6 +1,8 @@
+import type { Locale } from "../../../localization/locale.js";
 export interface SendOTPInput {
   phoneNumber: string;
   otp: string;
+  locale?: Locale;
   expiryMinutes: number;
 }
 

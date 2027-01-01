@@ -1,3 +1,4 @@
+import { localeSchema } from "../../localization/locale.js";
 import { z } from "zod";
 
 export const completeRegistrationSchema = z
@@ -21,12 +22,7 @@ export const completeRegistrationSchema = z
 
     role: z.enum(["FARMER", "CUSTOMER", "FACTORY", "EXPERT", "ORGANIZATION"]),
 
-    preferredLanguage: z
-      .string()
-      .trim()
-      .min(2, "Preferred language is required")
-      .max(10, "Invalid language code")
-      .default("en"),
+    preferredLanguage: localeSchema.default("en"),
   })
   .strict();
 

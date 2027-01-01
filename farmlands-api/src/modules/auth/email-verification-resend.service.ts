@@ -1,3 +1,5 @@
+import UserProfile from "../user-profiles/user-profile.model.js";
+import { normalizeLocale } from "../../localization/locale.js";
 import User from "../users/user.model.js";
 import { UserStatus } from "../users/user.types.js";
 
@@ -37,7 +39,6 @@ export async function resendEmailVerification(
     status: UserStatus.PENDING_VERIFICATION,
     isEmailVerified: false,
   });
-  console.log("user", user);
   if (!user) {
     return "EMAIL_ALREADY_VERIFIED";
   }
@@ -48,11 +49,15 @@ export async function resendEmailVerification(
 
   const verificationUrl = new URL("/verify-email", env.FRONTEND_URL);
   verificationUrl.searchParams.set("token", verification.token);
+  const profile = await UserProfile.findOne({ userId: user._id }).select("preferredLanguage").lean();
+  const locale = normalizeLocale(profile?.preferredLanguage);
+  verificationUrl.searchParams.set("lang", locale);
 
   const emailContent = emailVerificationTemplate({
     firstName: user.firstName,
     verificationUrl: verificationUrl.toString(),
     expiresInMinutes: 15,
+    locale,
   });
 
   await sendEmail({

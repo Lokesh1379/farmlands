@@ -146,12 +146,12 @@ function ProductCard({ p }: { p: Product }) {
       >
         <img src={photo(p)} referrerPolicy="no-referrer" alt="" />
         <span className="meta">
-          {tr(label(p.category))} · {p.minimumOrderQuantity} {unit(p)}
+          {tr(label(p.category))} · {p.minimumOrderQuantity} {tr(unit(p))}
           {tr(" minimum")}
         </span>
         <strong>{p.title}</strong>
         <b>
-          {money(p.pricePerUnit)} <small>/ {unit(p)}</small>
+          {money(p.pricePerUnit)} <small>/ {tr(unit(p))}</small>
         </b>
       </button>
       <button
@@ -393,13 +393,13 @@ export function Details() {
       </p>
       {p.description && <p>{p.description}</p>}
       <strong>
-        {money(p.pricePerUnit)} / {unit(p)} · {p.availableQuantity} {unit(p)}{" "}
-        {tr("available")}
+        {money(p.pricePerUnit)} / {tr(unit(p))} · {p.availableQuantity}{" "}
+        {tr(unit(p))} {tr("available")}
       </strong>
       {p.bulkPricing.map((t) => (
         <p key={t.minimumQuantity}>
           {tr("From ")}
-          {t.minimumQuantity} {unit(p)} · {money(t.pricePerUnit)}
+          {t.minimumQuantity} {tr(unit(p))} · {money(t.pricePerUnit)}
           {tr(" each")}
         </p>
       ))}
@@ -413,8 +413,7 @@ export function Details() {
           }}
         >
           <label>
-            {tr("Quantity (")}
-            {unit(p)})
+            {tr("Quantity")} ({tr(unit(p))})
             <input
               required
               type="number"
@@ -428,7 +427,7 @@ export function Details() {
           {p.pricingType === "NEGOTIABLE" && (
             <label>
               {tr("Your offer per ")}
-              {unit(p)} (₹)
+              {tr(unit(p))} (₹)
               <input
                 required
                 type="number"
@@ -477,7 +476,7 @@ export function Basket() {
     return (
       <>
         <p>
-          {l.qty} {unit(l.product)}
+          {l.qty} {tr(unit(l.product))}
           {tr(" of ")}
           {l.product.title} · {money(price(l) * l.qty)}
         </p>
@@ -523,7 +522,7 @@ export function Basket() {
             <div>
               <b>{p.title}</b>
               <p>
-                {qty} {unit(p)} · {money(price(item) * qty)}
+                {qty} {tr(unit(p))} · {money(price(item) * qty)}
               </p>
               <div className="links">
                 <button onClick={() => open("Produce details", { id: p._id })}>

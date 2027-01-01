@@ -1,3 +1,4 @@
+import { useErrorMessage } from "@/lib/localized-error";
 import { useTranslate } from "@/lib/i18n";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -45,17 +46,18 @@ export function Form({
   initial?: Row;
 }) {
   const tr = useTranslate();
+  const describeError = useErrorMessage();
   const {
     register,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<Record<string, string>>();
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   return (
     <form
       className="fields"
       onSubmit={handleSubmit(async (values) => {
-        setError("");
+        setError(null);
         try {
           const body: Row = {};
           for (const field of fields) {
@@ -84,7 +86,7 @@ export function Form({
           }
           await save(body);
         } catch (e) {
-          setError((e as Error).message);
+          setError(e);
         }
       })}
     >
@@ -132,7 +134,7 @@ export function Form({
           </label>
         );
       })}
-      {error && <p role="alert">{error}</p>}
+      {error != null && <p role="alert">{describeError(error)}</p>}
       <Button type="submit" className="primary" disabled={isSubmitting}>
         {isSubmitting ? tr("Working…") : tr(submit)}
       </Button>
@@ -145,9 +147,10 @@ export function State({
   query: { isPending: boolean; error: Error | null; refetch: () => unknown };
 }) {
   const tr = useTranslate();
+  const describeError = useErrorMessage();
   return query.error ? (
     <div className="empty" role="alert">
-      {query.error.message}{" "}
+      {describeError(query.error)}{" "}
       <button onClick={() => query.refetch()}>{tr("Retry")}</button>
     </div>
   ) : query.isPending ? (

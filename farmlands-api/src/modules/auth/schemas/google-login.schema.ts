@@ -1,3 +1,4 @@
+import { localeSchema } from "../../../localization/locale.js";
 import { z } from "zod";
 
 import { UserRole } from "../../users/user.types.js";
@@ -14,6 +15,7 @@ export const googleLoginSchema = z
   .object({
     idToken: z.string().min(1).max(10000),
     role: z.enum(publicRoles).optional(),
+    preferredLanguage: localeSchema.optional(),
   })
   .strict();
 

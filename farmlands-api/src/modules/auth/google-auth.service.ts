@@ -1,3 +1,4 @@
+import type { Locale } from "../../localization/locale.js";
 import { OAuth2Client } from "google-auth-library";
 import { env } from "../../config/env.js";
 import mongoose, { Types } from "mongoose";
@@ -26,6 +27,7 @@ export interface GoogleUserPayload {
 interface GoogleLoginInput {
   idToken: string;
   role?: PublicUserRole;
+  preferredLanguage?: Locale;
   deviceName?: string;
   userAgent?: string;
   ipAddress?: string;
@@ -202,7 +204,7 @@ export async function loginWithGoogle(
                 avatarUrl: googleUser.avatarUrl ?? null,
                 dateOfBirth: null,
                 gender: null,
-                preferredLanguage: "en",
+                preferredLanguage: input.preferredLanguage ?? "en",
                 address: {
                   country: "India",
                 },

@@ -1,3 +1,4 @@
+import { useErrorMessage } from "@/lib/localized-error";
 import { useTranslate } from "@/lib/i18n";
 import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
@@ -51,6 +52,7 @@ const dashboards: Record<string, [string, Metric[]]> = {
 };
 export function Overview({ user }: { user: User }) {
   const tr = useTranslate();
+  const describeError = useErrorMessage();
   const [title, metrics] = dashboards[user.role];
   const queries = useQueries({
     queries: metrics.map(([, path]) => ({
@@ -116,7 +118,7 @@ export function Overview({ user }: { user: User }) {
         </Link>
       </div>
       {queries[0].error ? (
-        <p role="alert">{queries[0].error.message}</p>
+        <p role="alert">{describeError(queries[0].error)}</p>
       ) : !entries.length ? (
         <p className="empty">{tr("No records to show yet.")}</p>
       ) : (
