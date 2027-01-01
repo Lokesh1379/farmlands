@@ -8,7 +8,13 @@ import { LANGUAGES, useLocale, useTranslate } from "@/lib/i18n";
 // it is not currently a selectable app language.
 const ROTATING_LABELS = ["Language", "భాష", "ಭಾಷೆ", "மொழி", "भाषा", "ഭാഷ"];
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  onSelect,
+  busy = false,
+}: {
+  onSelect?: (locale: (typeof LANGUAGES)[number]["code"]) => void;
+  busy?: boolean;
+}) {
   const { locale, selected, setLocale } = useLocale();
   const t = useTranslate();
   const [open, setOpen] = useState(false);
@@ -17,7 +23,10 @@ export function LanguageSwitcher() {
 
   useEffect(() => {
     if (selected) return;
-    const timer = window.setInterval(() => setStep((current) => (current + 1) % ROTATING_LABELS.length), 1800);
+    const timer = window.setInterval(
+      () => setStep((current) => (current + 1) % ROTATING_LABELS.length),
+      1800,
+    );
     return () => window.clearInterval(timer);
   }, [selected]);
   useEffect(() => {
@@ -37,7 +46,8 @@ export function LanguageSwitcher() {
   }, [open]);
 
   const display = selected
-    ? LANGUAGES.find((language) => language.code === locale)?.nativeName ?? "English"
+    ? (LANGUAGES.find((language) => language.code === locale)?.nativeName ??
+      "English")
     : ROTATING_LABELS[step];
 
   return (
@@ -48,14 +58,21 @@ export function LanguageSwitcher() {
         aria-label={t("Choose language")}
         aria-haspopup="listbox"
         aria-expanded={open}
+        disabled={busy}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
       >
         <Globe2 size={18} aria-hidden="true" />
-        <span key={display} className="farmLanguageName">{display}</span>
+        <span key={display} className="farmLanguageName">
+          {display}
+        </span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && (
-        <div className="farmLanguageMenu" role="listbox" aria-label={t("Choose language")}>
+        <div
+          className="farmLanguageMenu"
+          role="listbox"
+          aria-label={t("Choose language")}
+        >
           <div className="farmLanguageHeading">{t("Choose language")}</div>
           {LANGUAGES.map((language) => (
             <button
@@ -65,13 +82,17 @@ export function LanguageSwitcher() {
               aria-selected={locale === language.code}
               className="farmLanguageOption"
               onClick={() => {
-                setLocale(language.code);
+                (onSelect ?? setLocale)(language.code);
                 setOpen(false);
               }}
             >
-              <span className="farmLanguageNative" lang={language.code}>{language.nativeName}</span>
+              <span className="farmLanguageNative" lang={language.code}>
+                {language.nativeName}
+              </span>
               <span className="farmLanguageEnglish">{language.name}</span>
-              {locale === language.code && <Check size={16} aria-hidden="true" />}
+              {locale === language.code && (
+                <Check size={16} aria-hidden="true" />
+              )}
             </button>
           ))}
         </div>

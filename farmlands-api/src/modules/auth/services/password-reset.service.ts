@@ -1,3 +1,6 @@
+import UserProfile from "../../user-profiles/user-profile.model.js";
+import { normalizeLocale, type Locale } from "../../../localization/locale.js";
+import { accountEmailTemplate } from "../templates/account-email.template.js";
 import { createHash, randomBytes } from "node:crypto";
 import mongoose, { Types } from "mongoose";
 
@@ -21,21 +24,6 @@ import {
   OTPServiceError,
 } from "../otp-challenge.service.js";
 import { OTPPurpose } from "../otp-challenge.types.js";
-
-// Escape HTML to prevent HTML injection in email content.
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-
-    return entities[character];
-  });
-}
 
 // Check whether a MongoDB error is a duplicate-key error.
 function isDuplicateKeyError(error: unknown): boolean {
@@ -137,7 +125,6 @@ export async function requestPasswordReset(email: string): Promise<void> {
 
   const userId = user._id as Types.ObjectId;
   const firstName = user.firstName;
-  const safeFirstName = escapeHtml(firstName);
   const userEmail = user.email;
 
   // Create a new reset token.
@@ -146,42 +133,14 @@ export async function requestPasswordReset(email: string): Promise<void> {
     VerificationMethod.EMAIL,
   );
 
-  const resetUrl = `${env.FRONTEND_URL}/reset-password?token=${encodeURIComponent(resetToken)}`;
-
+  const profile = await UserProfile.findOne({ userId }).select("preferredLanguage").lean();
+  const locale = normalizeLocale(profile?.preferredLanguage);
+  const resetUrl = new URL("/reset-password", env.FRONTEND_URL);
+  resetUrl.searchParams.set("token", resetToken);
+  resetUrl.searchParams.set("lang", locale);
   await sendEmail({
     to: userEmail,
-    subject: "Reset your FarmLand password",
-    html: `
-      <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;">
-        <h2>Reset your FarmLand password</h2>
-        <p>Hello ${safeFirstName},</p>
-        <p>We received a request to reset your FarmLand account password.</p>
-
-        <p>
-          <a
-            href="${resetUrl}"
-            style="display:inline-block;background:#15803d;color:#fff;padding:12px 24px;text-decoration:none;border-radius:6px;"
-          >
-            Reset Password
-          </a>
-        </p>
-
-        <p>This link expires in 15 minutes and can only be used once.</p>
-        <p>If you did not request this, you can safely ignore this email.</p>
-      </div>
-    `,
-    text: `
-Hello ${firstName},
-
-We received a request to reset your FarmLand password.
-
-Reset your password here:
-${resetUrl}
-
-This link expires in 15 minutes and can only be used once.
-
-If you did not request this, ignore this email.
-    `,
+    ...accountEmailTemplate({ kind: "reset", firstName, url: resetUrl.toString(), expiresInMinutes: 15, locale }),
   });
 }
 
@@ -309,7 +268,7 @@ export async function resetPassword(
 }
 
 // Request a phone password reset.
-export async function requestPhonePasswordReset(phone: string): Promise<{
+export async function requestPhonePasswordReset(phone: string, locale: Locale = "en"): Promise<{
   challengeId: string;
   expiresAt: Date;
 }> {
@@ -343,6 +302,7 @@ export async function requestPhonePasswordReset(phone: string): Promise<{
   const challenge = await createOTPChallenge({
     destination: normalizedPhone,
     purpose: OTPPurpose.PASSWORD_RESET,
+    locale,
     userId: user._id as Types.ObjectId,
   });
 

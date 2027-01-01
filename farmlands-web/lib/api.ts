@@ -61,6 +61,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    public code?: string,
+    public validation = false,
   ) {
     super(message);
   }
@@ -70,18 +72,30 @@ export async function call<T = Row>(
   method = "GET",
   body?: unknown,
 ): Promise<T> {
-  const res = await fetch("/api/v1/" + path, {
-    method,
-    credentials: "same-origin",
-    cache: "no-store",
-    signal: AbortSignal.timeout(20000),
-    ...(body !== undefined
-      ? {
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {}),
-  });
+  const headers: Record<string, string> = {
+    "Accept-Language":
+      typeof document === "undefined"
+        ? "en"
+        : document.documentElement.lang || "en",
+  };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  let res: Response;
+  try {
+    res = await fetch("/api/v1/" + path, {
+      method,
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000),
+      headers,
+      ...(body !== undefined
+        ? {
+            body: JSON.stringify(body),
+          }
+        : {}),
+    });
+  } catch {
+    throw new ApiError("Could not reach FarmLand. Please try again.", 0);
+  }
   const json = await res.json().catch(() => null);
   if (!res.ok || !json) {
     const errors = json?.errors ?? json?.error?.details;
@@ -94,6 +108,12 @@ export async function call<T = Row>(
     throw new ApiError(
       detail || json?.message || "Could not reach FarmLand. Please try again.",
       res.status,
+      typeof json?.code === "string"
+        ? json.code
+        : typeof json?.error?.code === "string"
+          ? json.error.code
+          : undefined,
+      Boolean(detail),
     );
   }
   return json.data ?? json;

@@ -1,9 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useErrorMessage } from "@/lib/localized-error";
+import { useEffect, useRef, useState } from "react";
 import {
   QueryClient,
   QueryClientProvider,
   useQueryClient,
+  useQuery,
 } from "@tanstack/react-query";
 import { Toaster, toast } from "sonner";
 import { Dialog } from "radix-ui";
@@ -23,7 +25,14 @@ import {
   Leaf,
 } from "lucide-react";
 import { useUI } from "@/lib/ui";
-import { LocaleProvider, useTranslate } from "@/lib/i18n";
+import {
+  LocaleProvider,
+  useLocale,
+  useTranslate,
+  isLocale,
+  translate,
+  type Locale,
+} from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import "@/components/language-switcher.css";
 import { call, ApiError, useData, type User } from "@/lib/api";
@@ -60,6 +69,7 @@ function Logo() {
 }
 function Shell() {
   const tr = useTranslate();
+  const describeError = useErrorMessage();
   const path = usePathname(),
     router = useRouter(),
     client = useQueryClient(),
@@ -70,6 +80,50 @@ function Shell() {
   );
   const session = useData<{ user: User }>("auth/me"),
     user = session.data?.user;
+  const { setLocale } = useLocale();
+  const accountId = user?._id;
+  const profile = useQuery({
+    queryKey: ["account-locale", accountId],
+    queryFn: () =>
+      call<{ profile: { preferredLanguage: string } }>("users/me/profile"),
+    enabled: !!accountId,
+  });
+  const accountLanguage = profile.data?.profile.preferredLanguage;
+  const [savingLanguage, setSavingLanguage] = useState(false);
+  const saving = useRef(false);
+  // An authenticated account's saved preference takes priority on any device.
+  useEffect(() => {
+    if (accountId && profile.isSuccess && !saving.current)
+      setLocale(isLocale(accountLanguage) ? accountLanguage : "en");
+  }, [accountId, accountLanguage, profile.isSuccess, setLocale]);
+  async function selectLanguage(next: Locale) {
+    if (saving.current) return;
+    if (!accountId) {
+      setLocale(next);
+      return;
+    }
+    saving.current = true;
+    setSavingLanguage(true);
+    try {
+      const result = await call<{ profile: { preferredLanguage: string } }>(
+        "users/me/profile",
+        "PATCH",
+        { preferredLanguage: next },
+      );
+      if (useUI.getState().user?._id !== accountId) return;
+      client.setQueryData(["account-locale", accountId], result);
+      setLocale(next);
+      await client.invalidateQueries({ queryKey: ["users/me/profile"] });
+    } catch {
+      toast.error(
+        translate("Unable to save your language. Please try again.", next),
+      );
+    } finally {
+      saving.current = false;
+      setSavingLanguage(false);
+    }
+  }
+
   const name = panel?.name || "",
     data = panel?.data;
   useEffect(() => {
@@ -114,7 +168,7 @@ function Shell() {
       router.push("/");
       location.assign("/");
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(describeError(e));
     }
   }
   const workspace = path.startsWith("/workspace"),
@@ -162,7 +216,14 @@ function Shell() {
               <ShoppingBasket />
               {basket.length > 0 && <sup>{basket.length}</sup>}
             </button>
-            <LanguageSwitcher />
+            <LanguageSwitcher
+              onSelect={selectLanguage}
+              busy={
+                session.isPending ||
+                (!!accountId && profile.isPending) ||
+                savingLanguage
+              }
+            />
             <i />
             {user ? (
               <button className="account" onClick={() => open("My account")}>

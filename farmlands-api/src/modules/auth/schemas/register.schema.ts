@@ -1,3 +1,4 @@
+import { localeSchema } from "../../../localization/locale.js";
 import { z } from "zod";
 import { UserRole } from "../../users/user.types.js";
 
@@ -46,6 +47,7 @@ export const registerSchema = z
     phone: phoneSchema.optional(),
     password: passwordSchema,
     role: z.enum(publicRoles),
+    preferredLanguage: localeSchema.optional(),
   })
   .strict()
   .refine((data) => Boolean(data.email), {

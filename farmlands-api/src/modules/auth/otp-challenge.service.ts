@@ -1,3 +1,4 @@
+import { normalizeLocale, type Locale } from "../../localization/locale.js";
 import { Types } from "mongoose";
 
 import { sendOTPViaSMS } from "./sms/sms.service.js";
@@ -24,6 +25,7 @@ interface CreateOTPInput {
   destination: string;
   purpose: OTPPurpose;
   userId?: Types.ObjectId;
+  locale?: Locale;
 }
 
 interface OTPChallengeResult {
@@ -124,6 +126,7 @@ export async function createOTPChallenge(
       destination: input.destination,
       purpose: input.purpose,
       userId: input.userId ?? null,
+      locale: normalizeLocale(input.locale),
       codeHash: createOTPHash(input.destination, input.purpose, otp),
       expiresAt,
       attempts: 0,
@@ -153,6 +156,7 @@ export async function createOTPChallenge(
   try {
     await sendOTPViaSMS({
       phoneNumber: challenge.destination,
+      locale: normalizeLocale(challenge.locale),
       otp,
       expiryMinutes: OTP_CONFIG.EXPIRY_MINUTES,
     });
@@ -294,6 +298,7 @@ export async function resendOTPChallenge(
   try {
     await sendOTPViaSMS({
       phoneNumber: updatedChallenge.destination,
+      locale: normalizeLocale(updatedChallenge.locale),
       otp,
       expiryMinutes: OTP_CONFIG.EXPIRY_MINUTES,
     });
