@@ -4,6 +4,7 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
+import { trustedProxy } from "./config/trusted-proxy.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import inventoryRoutes from "./modules/inventory/inventory.routes.js";
 
@@ -30,7 +31,7 @@ export async function buildApp() {
         : {
             level: env.NODE_ENV === "production" ? "info" : "debug",
           },
-    trustProxy: false,
+    trustProxy: trustedProxy(env.TRUSTED_PROXY_IP),
   });
 
   app.addHook("onRequest", async (request, reply) => {
@@ -76,10 +77,30 @@ export async function buildApp() {
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
 
-  // Rate limiting
+  // Ordinary routes get separate budgets instead of sharing one global bucket.
+  // Existing authentication overrides remain stricter. The aggregate cap still
+  // bounds traffic from a single client across every route.
+  app.addHook("onRoute", (route) => {
+    if (route.config?.rateLimit === undefined) {
+      route.config = { ...route.config, rateLimit: { max: 100, timeWindow: "1 minute" } };
+    }
+  });
   await app.register(rateLimit, {
     max: 100,
     timeWindow: "1 minute",
+  });
+  const aggregate = app.createRateLimit({ max: 600, timeWindow: "1 minute" });
+  app.addHook("onRequest", async (request, reply) => {
+    const limit = await aggregate(request);
+    if (!limit.isAllowed && limit.isExceeded) {
+      return reply
+        .header("Retry-After", limit.ttlInSeconds)
+        .header("X-RateLimit-Limit", limit.max)
+        .header("X-RateLimit-Remaining", 0)
+        .header("X-RateLimit-Reset", limit.ttlInSeconds)
+        .code(429)
+        .send({ success: false, message: "Too many requests. Please try again shortly." });
+    }
   });
   await app.register(communityRoutes, { prefix: "/api/v1/community" });
   await app.register(authRoutes, {

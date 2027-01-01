@@ -11,4 +11,18 @@
 .farmLanguageNative { font-weight: 650; }
 .farmLanguageEnglish { margin-left: auto; color: #67796d; font-size: 11px; }
 .farmLanguageOption svg { color: #237545; }
-@media (max-width: 700px) { .farmLanguageButton { padding: 7px 9px; min-height: 36px; gap: 5px; } .farmLanguageName { min-width: 48px; font-size: 12px; } .farmLanguageMenu { right: -35px; } }
+@media (max-width: 700px) {
+  .farmLanguageButton { padding: 7px 9px; min-height: 40px; gap: 5px; }
+  .farmLanguageName { min-width: 48px; font-size: 12px; }
+}
+@media (max-width: 620px) {
+  .farmLanguage { position: static; }
+  .farmLanguageMenu {
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    width: min(240px, 100%);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+}

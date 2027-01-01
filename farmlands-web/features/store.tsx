@@ -162,7 +162,7 @@ function Shell() {
             {user ? (
               <button className="account" onClick={() => open("My account")}>
                 <UserRound />
-                {user.firstName}
+                <span className="accountName">{user.firstName}</span>
                 <ChevronDown />
               </button>
             ) : (
@@ -170,13 +170,14 @@ function Shell() {
                 className="primary signin"
                 onClick={() => open("Sign in")}
               >
-                Sign in
+                <span>Sign in</span>
                 <ArrowUpRight />
               </button>
             )}
             <button
               className="mobile"
               aria-label="Menu"
+              aria-expanded={menu}
               onClick={() => toggle(!menu)}
             >
               {menu ? <X /> : <Menu />}

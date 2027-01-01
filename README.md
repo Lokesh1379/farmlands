@@ -33,3 +33,25 @@ You can also inspect http://localhost:3000/api/v1/health and http://localhost:30
 ## Testing
 
 The tests run with separate local databases. They do not target your Atlas database. Stop local servers before browser testing. Run npm run build, npm run browser and npm test. The project tracker under farmlands-web/docs describes feature coverage. Screenshots in farmlands-web/proof are historical demo screenshots. The current marketplace uses your own records. Review live email, SMS, OAuth, indexes and deployment settings separately.
+
+### API rate limits and deployment
+
+Ordinary endpoints have independent 100-request/minute IP budgets. An
+additional 600-request/minute per-IP ceiling limits aggregate traffic across
+routes. Authentication endpoints retain their stricter existing limits and
+OTP destination counters. A 429 response includes Retry-After.
+
+By default, the API ignores forwarded IP headers. The local Next.js rewrite is
+not a trusted header-sanitizing proxy; do not enable trust for it merely to
+avoid rate limits. In a controlled production deployment, set
+`TRUSTED_PROXY_IP` only if the API is privately reachable from a single known
+immediate reverse proxy that overwrites incoming X-Forwarded-For headers with
+the verified client address. Do not expose the API directly or trust a
+client-controlled header. The in-memory counters are per API process; use a
+shared rate-limit store or trusted gateway when scaling to multiple instances.
+
+For releases, configure GitHub branch protection on master to require pull
+requests and a successful FarmLand local integration check. Run staging
+against a separate MongoDB database and use the index creation script only
+after reviewing the target database and indexes. Never use demo OTP delivery
+against real users.
