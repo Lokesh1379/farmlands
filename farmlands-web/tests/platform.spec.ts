@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
@@ -277,13 +279,12 @@ test("language changes translate React dialogs and preserve produce names", asyn
     ["മലയാളം", "ml", "ലോഗിൻ ചെയ്യുക"],
     ["English", "en", "Sign in"],
   ] as const;
-  const catalogs = {
-    en: (await import("../lib/locales/en.json")).default,
-    te: (await import("../lib/locales/te.json")).default,
-    hi: (await import("../lib/locales/hi.json")).default,
-    ta: (await import("../lib/locales/ta.json")).default,
-    ml: (await import("../lib/locales/ml.json")).default,
-  };
+  const catalogs = Object.fromEntries(
+    names.map(([, code]) => [
+      code,
+      JSON.parse(readFileSync(resolve("lib/locales", code + ".json"), "utf8")) as Record<string, string>,
+    ]),
+  );
   for (const [native, code, signin] of names) {
     const catalog = catalogs[code];
     expect(Object.keys(catalog).sort()).toEqual(Object.keys(catalogs.en).sort());
