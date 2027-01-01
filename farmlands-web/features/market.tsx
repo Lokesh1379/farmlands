@@ -281,7 +281,7 @@ export function Market({ saved = false }: { saved?: boolean }) {
           </div>
         )}
         <div className="bar categoryBar">
-          <div className="categories">
+          <div className="categories px-2">
             {categories.map(([v, t, Icon]) => (
               <button
                 key={t}
