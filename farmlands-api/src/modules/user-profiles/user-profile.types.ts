@@ -1,3 +1,4 @@
+import { localeSchema } from "../../localization/locale.js";
 import type { Types } from "mongoose";
 import { z } from "zod";
 
@@ -53,7 +54,7 @@ export const updateUserProfileSchema = z
 
     gender: optionalNullableString(30),
 
-    preferredLanguage: z.string().trim().min(2).max(10).optional(),
+    preferredLanguage: localeSchema.optional(),
 
     address: z
       .object({

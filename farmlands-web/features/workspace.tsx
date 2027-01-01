@@ -276,25 +276,58 @@ function fieldsFor(
       return [];
   }
 }
-function format(key: string, v: unknown): string {
+const enumFields = new Set([
+  "status",
+  "role",
+  "adminRole",
+  "category",
+  "season",
+  "areaUnit",
+  "ownershipType",
+  "unit",
+  "saleUnit",
+  "pricingType",
+  "buyerType",
+  "grade",
+  "transactionType",
+  "primaryFarmingType",
+  "primaryOccupation",
+  "cancellationReason",
+  "action",
+  "kind",
+]);
+function format(
+  key: string,
+  v: unknown,
+  tr: ReturnType<typeof useTranslate>,
+  locale: Locale,
+): string {
   if (v === null || v === undefined) return "—";
   if (typeof v === "object")
     return (
       Object.entries(v)
         .filter(([k, val]) => !k.endsWith("Id") && k !== "_id" && val != null)
         .map(
-          ([k, x]) => (isNaN(Number(k)) ? label(k) + " · " : "") + format(k, x),
+          ([k, x]) =>
+            (isNaN(Number(k)) ? tr(label(k)) + " · " : "") +
+            format(k, x, tr, locale),
         )
         .join("   /   ") || "—"
     );
   if (typeof v === "number" && /amount|cost|price|subtotal/i.test(key))
     return money(v);
   if (typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v))
-    return new Date(v).toLocaleDateString("en-IN", { dateStyle: "medium" });
-  return String(v).match(/^[A-Z_]+$/) ? label(v) : String(v);
+    return new Date(v).toLocaleDateString(locale + "-IN", {
+      dateStyle: "medium",
+    });
+  if (typeof v === "boolean") return tr(v ? "Yes" : "No");
+  if (key === "preferredLanguage")
+    return LANGUAGES.find((l) => l.code === v)?.nativeName ?? String(v);
+  return enumFields.has(key) ? tr(label(v)) : String(v);
 }
 function RecordView({ record }: { record: Row }) {
   const tr = useTranslate();
+  const { locale } = useLocale();
   return (
     <dl>
       {Object.entries(record)
@@ -307,7 +340,7 @@ function RecordView({ record }: { record: Row }) {
         .map(([k, v]) => (
           <div key={k}>
             <dt>{tr(label(k))}</dt>
-            <dd>{format(k, v)}</dd>
+            <dd>{format(k, v, tr, locale)}</dd>
           </div>
         ))}
     </dl>
@@ -347,9 +380,9 @@ export function Editor() {
     <>
       {missing && (
         <p>
-          {tr("First add an available ")}
-          {missing.title?.toLowerCase()}
-          {tr(" in your workspace.")}
+          {tr("First add an available {item} in your workspace.", {
+            item: tr(missing.title || label(missing.key)),
+          })}
         </p>
       )}
       {group === "Inventory" && create && (
@@ -626,6 +659,7 @@ function Actions({ group: g, r, user }: { group: string; r: Row; user: User }) {
 }
 export function Workspace({ group, user }: { group: string; user: User }) {
   const tr = useTranslate();
+  const { locale } = useLocale();
   const list = tabs(user),
     g = list.includes(group) ? group : list[0];
   const [page, setPage] = useState(1),
@@ -734,16 +768,16 @@ export function Workspace({ group, user }: { group: string; user: User }) {
                   : undefined;
               const info =
                 r.quantity != null
-                  ? r.quantity + " " + label(r.unit)
+                  ? r.quantity + " " + tr(label(r.unit))
                   : r.availableQuantity != null
-                    ? r.availableQuantity + " " + label(r.saleUnit)
+                    ? r.availableQuantity + " " + tr(label(r.saleUnit))
                     : r.totalAmount != null
                       ? money(Number(r.totalAmount))
                       : r.totalArea
-                        ? r.totalArea + " " + label(r.areaUnit)
+                        ? r.totalArea + " " + tr(label(r.areaUnit))
                         : r.adminRole
-                          ? label(r.adminRole)
-                          : format("createdAt", r.createdAt);
+                          ? tr(label(r.adminRole))
+                          : format("createdAt", r.createdAt, tr, locale);
               return (
                 <article className="record" key={i}>
                   <button

@@ -173,7 +173,7 @@ export async function registerWithEmailPassword(
             avatarUrl: null,
             dateOfBirth: null,
             gender: null,
-            preferredLanguage: "en",
+            preferredLanguage: input.preferredLanguage ?? "en",
             address: {
               country: "India",
             },
@@ -207,9 +207,6 @@ export async function registerWithEmailPassword(
       userAgent: context.userAgent,
     });
 
-    const verification = await createEmailVerificationToken(
-      new mongoose.Types.ObjectId(registeredUser.id),
-    );
     let emailSent = false;
 
     try {
@@ -220,11 +217,13 @@ export async function registerWithEmailPassword(
       const verificationUrl = new URL("/verify-email", env.FRONTEND_URL);
 
       verificationUrl.searchParams.set("token", verification.token);
+      verificationUrl.searchParams.set("lang", input.preferredLanguage ?? "en");
 
       const emailContent = emailVerificationTemplate({
         firstName: registeredUser.firstName,
         verificationUrl: verificationUrl.toString(),
         expiresInMinutes: 15,
+        locale: input.preferredLanguage,
       });
 
       await sendEmail({

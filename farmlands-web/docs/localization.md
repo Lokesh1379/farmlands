@@ -1,21 +1,46 @@
-# Phase 2: localization foundation
+# Phase 2: localization
 
 UI copy is rendered with React's locale context, including Radix dialogs.
 There is no DOM mutation observer. The locale files in `lib/locales/` have
 matching English-source keys across en, te, hi, ta and ml. Add new keys to
 all five dictionaries. Use `useTranslate()` for UI text, and interpolate
 names or values with named placeholders rather than translating user data.
+Record formatting translates known enum fields only; it preserves entered names.
 
-The navbar preserves its rotating greeting until the user explicitly
-chooses a locale. The selection is retained in localStorage and updates the
-document language. Profile editing also offers all five languages and applies
-the selection after a successful save. Profile preference synchronization
-across devices is not part of this initial change.
+## Preference policy
 
-Remaining work: complete specialized field/enum and API error translations,
-localize transactional emails/SMS and review regional wording with native
-speakers. Product titles, farmer names, descriptions and messages remain
-in the language entered by their authors. Google sign-in UI is provider-owned.
+Guests start with English and a rotating navbar greeting until selection.
+Browser preferences are saved locally. Once signed in, the account's stored
+language takes precedence, including on a new device. A navbar change is
+saved via the authenticated profile PATCH before applying it; unsuccessful
+writes show an error. Registration initializes the account with the selected
+language. Profile editing also supports all five. Unsupported historical
+values display English; new registration/profile inputs accept only supported codes.
 
-The browser suite checks language persistence/responsive layout, dictionary
-key parity and translated market/auth-dialog content across all five languages.
+## Errors and notifications
+
+The web client translates common API errors by known text/code and gives
+localized status-based fallback messages for unmapped errors. English keeps
+the original validation details. API response shapes/statuses remain stable;
+third-party/raw API users still receive the original backend messages.
+
+Registration verification, verification resend, and password reset emails
+use account language and include a language hint on their links. SMS OTP
+creation stores the selected locale on the challenge so resend uses the same
+template. Configure provider-approved `MSG91_TEMPLATE_ID_TE`,
+`MSG91_TEMPLATE_ID_HI`, `MSG91_TEMPLATE_ID_TA`, `MSG91_TEMPLATE_ID_ML` in the
+backend environment; if absent, the existing `MSG91_TEMPLATE_ID` is used.
+The regional templates must use the existing OTP variable. No template IDs
+are embedded in the repository. Live email/SMS sending needs real credentials
+and approved templates; local testing uses mocks. Admin invitation email and
+Google-owned sign-in control are outside this pass.
+
+## Validation
+
+Automated checks cover all five language catalogs, market/auth-dialog text,
+mobile layout, account preference across independent browser contexts, and
+localized authentication errors. Backend checks cover language validation,
+account persistence, verification/reset email content and OTP locale.
+Native-speaker review, detailed API field validation translations, remaining
+specialized record/audit labels, and live provider delivery verification are
+still recommended before production rollout.

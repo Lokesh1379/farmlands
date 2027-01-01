@@ -1,4 +1,5 @@
-import { useTranslate } from "@/lib/i18n";
+import { useErrorMessage } from "@/lib/localized-error";
+import { useLocale, useTranslate } from "@/lib/i18n";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
@@ -50,6 +51,8 @@ const otp: Record<string, string> = {
 export const isAuth = (name: string) => name in flows || name === "Link Google";
 export function Auth() {
   const tr = useTranslate();
+  const describeError = useErrorMessage();
+  const { locale } = useLocale();
   const { open, panel, user } = useUI(),
     client = useQueryClient();
   const name = panel!.name,
@@ -94,6 +97,9 @@ export function Auth() {
               "POST",
               {
                 ...values,
+                ...(["register", "register/complete"].includes(endpoint)
+                  ? { preferredLanguage: locale }
+                  : {}),
                 ...(challenge ? { challengeId: challenge } : {}),
                 ...(path === "otp/send" && !challenge
                   ? {
@@ -161,7 +167,7 @@ export function Auth() {
               setChallenge(String(res.challengeId || challenge));
               toast.success(tr("Another code was sent"));
             } catch (e) {
-              toast.error((e as Error).message);
+              toast.error(describeError(e));
             }
           }}
         >
@@ -195,13 +201,13 @@ export function Auth() {
                     {
                       idToken: r.credential,
                       ...(name === "Create account"
-                        ? { role: googleRole }
+                        ? { role: googleRole, preferredLanguage: locale }
                         : {}),
                     },
                   );
                   await done("Google account connected");
                 } catch (e) {
-                  toast.error((e as Error).message);
+                  toast.error(describeError(e));
                 }
               }}
               onError={() => toast.error(tr("Google sign-in failed"))}

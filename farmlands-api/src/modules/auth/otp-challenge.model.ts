@@ -1,3 +1,4 @@
+import { supportedLocales } from "../../localization/locale.js";
 import mongoose, { Schema } from "mongoose";
 
 import { OTPPurpose, type IOTPChallenge } from "./otp-challenge.types.js";
@@ -17,6 +18,8 @@ const otpChallengeSchema = new Schema<IOTPChallenge>(
       required: true,
       immutable: true,
     },
+
+    locale: { type: String, enum: supportedLocales, default: "en", immutable: true },
 
     userId: {
       type: Schema.Types.ObjectId,

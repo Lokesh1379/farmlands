@@ -1,3 +1,4 @@
+import type { Locale } from "../../localization/locale.js";
 import type { Types } from "mongoose";
 
 export enum OTPPurpose {
@@ -11,6 +12,7 @@ export interface IOTPChallenge {
   destination: string;
 
   purpose: OTPPurpose;
+  locale?: Locale;
 
   // Account that requested the challenge (used for authenticated verification).
   userId?: Types.ObjectId | null;
