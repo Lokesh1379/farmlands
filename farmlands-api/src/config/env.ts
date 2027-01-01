@@ -1,6 +1,7 @@
 import "dotenv/config";
 
 import { z } from "zod";
+import { isIP } from "node:net";
 
 const envSchema = z
   .object({
@@ -12,6 +13,9 @@ const envSchema = z
       .enum(["development", "production", "test"])
       .default("development"),
 
+    TRUSTED_PROXY_IP: z.string().trim()
+      .refine((value) => value === "" || isIP(value) !== 0, "Use a single trusted proxy IP address")
+      .default(""),
     HOST: z.string().trim().min(1).default("0.0.0.0"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
 

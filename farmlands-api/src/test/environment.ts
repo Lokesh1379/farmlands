@@ -4,6 +4,7 @@ Object.assign(process.env, {
   MSG91_AUTH_KEY: "",
   MSG91_TEMPLATE_ID: "",
   NODE_ENV: "test",
+  TRUSTED_PROXY_IP: "",
   MONGODB_URI: "mongodb://127.0.0.1:1/unused",
   GOOGLE_CLIENT_ID: "test",
   FRONTEND_URL: "http://localhost:3000",

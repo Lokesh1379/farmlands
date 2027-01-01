@@ -234,3 +234,36 @@ test("new crop through harvest, inventory movement and published listing", async
   await p.goto("/");
   await expect(p.getByText("Fresh sweet corn")).toBeVisible();
 });
+
+test("regional language selector fits small and tablet headers", async ({ page: p }) => {
+  await p.setViewportSize({ width: 320, height: 844 });
+  await p.goto("/");
+  await expect(p.locator(".product")).not.toHaveCount(0);
+  const trigger = p.locator(".farmLanguageButton");
+  const dropdown = p.locator(".farmLanguageMenu");
+  const languages = [
+    ["English", "en"], ["తెలుగు", "te"], ["हिन्दी", "hi"],
+    ["தமிழ்", "ta"], ["മലയാളം", "ml"],
+  ];
+  for (const width of [320, 390, 768, 1024]) {
+    await p.setViewportSize({ width, height: 844 });
+    for (const [name, code] of languages) {
+      await trigger.click();
+      await expect(dropdown).toBeVisible();
+      const bounds = await dropdown.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+      await dropdown.getByRole("option").filter({ hasText: name }).click();
+      await expect(trigger.locator(".farmLanguageName")).toHaveText(name);
+      await expect(p.locator("html")).toHaveAttribute("lang", code);
+      await expect(p.locator("header .icons .mobile")).toBeVisible();
+      const header = await p.locator(".head").evaluate((el) => ({
+        scroll: el.scrollWidth, width: el.clientWidth,
+      }));
+      expect(header.scroll).toBeLessThanOrEqual(header.width);
+    }
+  }
+  await p.reload();
+  await expect(trigger.locator(".farmLanguageName")).toHaveText("മലയാളം");
+});
